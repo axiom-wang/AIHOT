@@ -503,10 +503,11 @@
       "kind": "x_search",
       "config": {
         "query": "from:svlevine -filter:replies",
-        "searchType": "Latest"
+        "searchType": "Latest",
+        "publisherRole": "person"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T1_5",
+      "owner_entity_id": "physical-intelligence"
     },
     {
       "id": "x-chelseabfinn",
@@ -547,10 +548,11 @@
       "kind": "x_search",
       "config": {
         "query": "from:peteflorence -filter:replies",
-        "searchType": "Latest"
+        "searchType": "Latest",
+        "publisherRole": "person"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T1_5",
+      "owner_entity_id": "generalist-ai"
     },
     {
       "id": "x-ajaymandlekar",
@@ -646,10 +648,11 @@
       "kind": "x_search",
       "config": {
         "query": "from:adcock_brett -filter:replies",
-        "searchType": "Latest"
+        "searchType": "Latest",
+        "publisherRole": "person"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T1_5",
+      "owner_entity_id": "figure-ai"
     },
     {
       "id": "x-berntbornich",
@@ -657,10 +660,11 @@
       "kind": "x_search",
       "config": {
         "query": "from:BerntBornich -filter:replies",
-        "searchType": "Latest"
+        "searchType": "Latest",
+        "publisherRole": "person"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T1_5",
+      "owner_entity_id": "1x-technologies"
     },
     {
       "id": "x-deepakpathak",
@@ -668,10 +672,11 @@
       "kind": "x_search",
       "config": {
         "query": "from:deepakpathak -filter:replies",
-        "searchType": "Latest"
+        "searchType": "Latest",
+        "publisherRole": "person"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T1_5",
+      "owner_entity_id": "skild-ai"
     },
     {
       "id": "x-tonyzzhao",
@@ -679,10 +684,11 @@
       "kind": "x_search",
       "config": {
         "query": "from:tonyzzhao -filter:replies",
-        "searchType": "Latest"
+        "searchType": "Latest",
+        "publisherRole": "person"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T1_5",
+      "owner_entity_id": "sunday-robotics"
     },
     {
       "id": "x-hausman-k",
@@ -690,10 +696,11 @@
       "kind": "x_search",
       "config": {
         "query": "from:hausman_k -filter:replies",
-        "searchType": "Latest"
+        "searchType": "Latest",
+        "publisherRole": "person"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T1_5",
+      "owner_entity_id": "physical-intelligence"
     },
     {
       "id": "x-lindon-gao",
@@ -701,10 +708,11 @@
       "kind": "x_search",
       "config": {
         "query": "from:Lindon_Gao -filter:replies",
-        "searchType": "Latest"
+        "searchType": "Latest",
+        "publisherRole": "person"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T1_5",
+      "owner_entity_id": "dyna-robotics"
     },
     {
       "id": "x-tao-robotics",

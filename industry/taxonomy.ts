@@ -99,6 +99,8 @@ export const ENTITIES: Record<string, { name: string; displayTag: string | null;
   "galbot": { name: "银河通用", displayTag: null, aliases: ["银河通用", "Galbot Robotics", "Galbot"] },
   "sharpa": { name: "Sharpa", displayTag: null, aliases: ["Sharpa", "Sharpa Robotics"] },
   "wuji-tech": { name: "舞肌科技", displayTag: null, aliases: ["舞肌科技", "WUJI TECH", "Wuji Hand"] },
+  "1x-technologies": { name: "1X", displayTag: null, aliases: ["1X Technologies", "1X NEO"] },
+  "sunday-robotics": { name: "Sunday Robotics", displayTag: null, aliases: ["Sunday Robotics"] },
   "world-labs": { name: "World Labs", displayTag: null, aliases: ["World Labs"] },
   "thinking-machines": { name: "Thinking Machines Lab", displayTag: null, aliases: ["Thinking Machines"] },
   amd: { name: "AMD", displayTag: null, aliases: ["AMD", "Advanced Micro Devices"] },
