@@ -89,6 +89,16 @@ export const TAG_DISPLAY: Readonly<Record<string, string | null>> = {
  * 所有这些名字都用来认出说的是哪家公司，比如把事实的主体对到发布方。
  */
 export const ENTITIES: Record<string, { name: string; displayTag: string | null; aliases: string[]; orgNames?: string[]; otherNames?: string[] }> = {
+  "physical-intelligence": { name: "Physical Intelligence", displayTag: null, aliases: ["Physical Intelligence"] },
+  "generalist-ai": { name: "Generalist", displayTag: null, aliases: ["Generalist AI", "Generalist Robotics"] },
+  "skild-ai": { name: "Skild AI", displayTag: null, aliases: ["Skild AI"] },
+  "dyna-robotics": { name: "Dyna Robotics", displayTag: null, aliases: ["Dyna Robotics"] },
+  "figure-ai": { name: "Figure", displayTag: null, aliases: ["Figure AI", "Figure Robotics"] },
+  "tesla": { name: "Tesla", displayTag: null, aliases: ["Tesla", "Tesla Optimus", "特斯拉"] },
+  "unitree": { name: "宇树科技", displayTag: null, aliases: ["宇树科技", "Unitree Robotics", "Unitree"] },
+  "galbot": { name: "银河通用", displayTag: null, aliases: ["银河通用", "Galbot Robotics", "Galbot"] },
+  "sharpa": { name: "Sharpa", displayTag: null, aliases: ["Sharpa", "Sharpa Robotics"] },
+  "wuji-tech": { name: "舞肌科技", displayTag: null, aliases: ["舞肌科技", "WUJI TECH", "Wuji Hand"] },
   "world-labs": { name: "World Labs", displayTag: null, aliases: ["World Labs"] },
   "thinking-machines": { name: "Thinking Machines Lab", displayTag: null, aliases: ["Thinking Machines"] },
   amd: { name: "AMD", displayTag: null, aliases: ["AMD", "Advanced Micro Devices"] },

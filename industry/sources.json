@@ -1,5 +1,5 @@
 {
-  "$comment": "示范信源：首次启动时导入（scripts/seed.ts），已存在的不会被覆盖。之后在后台“信源”里新建、修改和暂停。字段说明见 docs/customize.md。",
+  "$comment": "初始信源：启动时补入尚未入库的信源（scripts/seed.ts）。之后在后台“信源”里新建、修改和暂停。字段说明见 docs/customize.md。",
   "sources": [
     {
       "id": "rss-openai-news",
@@ -365,6 +365,379 @@
       ],
       "site_fulltext": false,
       "syndicate_fulltext": false
+    },
+    {
+      "id": "x-physical-int",
+      "name": "X：Physical Intelligence (@physical_int)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:physical_int -filter:replies",
+        "searchType": "Latest",
+        "publisherRole": "organization"
+      },
+      "tier": "T1_5",
+      "owner_entity_id": "physical-intelligence"
+    },
+    {
+      "id": "x-generalistai",
+      "name": "X：Generalist (@GeneralistAI)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:GeneralistAI -filter:replies",
+        "searchType": "Latest",
+        "publisherRole": "organization"
+      },
+      "tier": "T1_5",
+      "owner_entity_id": "generalist-ai"
+    },
+    {
+      "id": "x-skildai",
+      "name": "X：Skild AI (@SkildAI)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:SkildAI -filter:replies",
+        "searchType": "Latest",
+        "publisherRole": "organization"
+      },
+      "tier": "T1_5",
+      "owner_entity_id": "skild-ai"
+    },
+    {
+      "id": "x-dynarobotics",
+      "name": "X：Dyna Robotics (@DynaRobotics)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:DynaRobotics -filter:replies",
+        "searchType": "Latest",
+        "publisherRole": "organization"
+      },
+      "tier": "T1_5",
+      "owner_entity_id": "dyna-robotics"
+    },
+    {
+      "id": "x-figure-robot",
+      "name": "X：Figure (@Figure_robot)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:Figure_robot -filter:replies",
+        "searchType": "Latest",
+        "publisherRole": "organization"
+      },
+      "tier": "T1_5",
+      "owner_entity_id": "figure-ai"
+    },
+    {
+      "id": "x-tesla-optimus",
+      "name": "X：Tesla Optimus (@Tesla_Optimus)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:Tesla_Optimus -filter:replies",
+        "searchType": "Latest",
+        "publisherRole": "organization"
+      },
+      "tier": "T1_5",
+      "owner_entity_id": "tesla"
+    },
+    {
+      "id": "x-unitreerobotics",
+      "name": "X：宇树科技 (@UnitreeRobotics)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:UnitreeRobotics -filter:replies",
+        "searchType": "Latest",
+        "publisherRole": "organization"
+      },
+      "tier": "T1_5",
+      "owner_entity_id": "unitree"
+    },
+    {
+      "id": "x-galbotrobotics",
+      "name": "X：银河通用 (@GalbotRobotics)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:GalbotRobotics -filter:replies",
+        "searchType": "Latest",
+        "publisherRole": "organization"
+      },
+      "tier": "T1_5",
+      "owner_entity_id": "galbot"
+    },
+    {
+      "id": "x-sharparobotics",
+      "name": "X：Sharpa (@SharpaRobotics)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:SharpaRobotics -filter:replies",
+        "searchType": "Latest",
+        "publisherRole": "organization"
+      },
+      "tier": "T1_5",
+      "owner_entity_id": "sharpa"
+    },
+    {
+      "id": "x-wuji-global",
+      "name": "X：舞肌科技 (@wuji_global)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:wuji_global -filter:replies",
+        "searchType": "Latest",
+        "publisherRole": "organization"
+      },
+      "tier": "T1_5",
+      "owner_entity_id": "wuji-tech"
+    },
+    {
+      "id": "x-drjimfan",
+      "name": "X：Jim Fan (@DrJimFan)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:DrJimFan -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-svlevine",
+      "name": "X：Sergey Levine (@svlevine)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:svlevine -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-chelseabfinn",
+      "name": "X：Chelsea Finn (@chelseabfinn)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:chelseabfinn -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-lerrelpinto",
+      "name": "X：Lerrel Pinto (@LerrelPinto)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:LerrelPinto -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-chris-j-paxton",
+      "name": "X：Chris Paxton (@chris_j_paxton)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:chris_j_paxton -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-peteflorence",
+      "name": "X：Pete Florence (@peteflorence)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:peteflorence -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-ajaymandlekar",
+      "name": "X：Ajay Mandlekar (@AjayMandlekar)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:AjayMandlekar -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-songshuran",
+      "name": "X：Shuran Song (@SongShuran)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:SongShuran -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-kenny--shaw",
+      "name": "X：Kenny Shaw (@kenny__shaw)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:kenny__shaw -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-xiaolonw",
+      "name": "X：Xiaolong Wang (@xiaolonw)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:xiaolonw -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-qinyuzhe",
+      "name": "X：Yuzhe Qin (@QinYuzhe)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:QinYuzhe -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x--albertorod-",
+      "name": "X：Alberto Rodriguez (@_albertorod_)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:_albertorod_ -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-yifanhou2",
+      "name": "X：Yifan Hou (@yifanhou2)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:yifanhou2 -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-zhu-xinghao",
+      "name": "X：Xinghao Zhu (@zhu_xinghao)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:zhu_xinghao -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-adcock-brett",
+      "name": "X：Brett Adcock (@adcock_brett)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:adcock_brett -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-berntbornich",
+      "name": "X：Bernt Børnich (@BerntBornich)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:BerntBornich -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-deepakpathak",
+      "name": "X：Deepak Pathak (@deepakpathak)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:deepakpathak -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-tonyzzhao",
+      "name": "X：Tony Zhao (@tonyzzhao)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:tonyzzhao -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-hausman-k",
+      "name": "X：Karol Hausman (@hausman_k)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:hausman_k -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-lindon-gao",
+      "name": "X：Lindon Gao (@Lindon_Gao)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:Lindon_Gao -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-tao-robotics",
+      "name": "X：Tao Yu (@tao_robotics)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:tao_robotics -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-leokharon",
+      "name": "X：Léo (@LeoKharon)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:LeoKharon -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
+    },
+    {
+      "id": "x-johnkoetsier",
+      "name": "X：John Koetsier (@johnkoetsier)",
+      "kind": "x_search",
+      "config": {
+        "query": "from:johnkoetsier -filter:replies",
+        "searchType": "Latest"
+      },
+      "tier": "T2",
+      "enabled": false
     }
   ]
 }
