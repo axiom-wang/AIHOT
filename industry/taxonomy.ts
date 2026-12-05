@@ -12,72 +12,73 @@
  * feedLabel 是分类 RSS 标题里的名字（不写就用 label）。公开接口、RSS 和 MCP 里要把一类并进另一类发布，写在站点设置里（site/site.ts 的 PUBLIC_CATEGORIES）。
  */
 export const CATEGORIES = [
-  { key: "ai-models", tagColor: "indigo", label: "模型", feedLabel: "AI 模型", section: "模型发布/更新", guide: "模型本身的发布、版本、权重开放、能力或价格变化，以及既有榜单上的模型成绩。公布一次跑分不是发布新基准，也不是教程。" },
-  { key: "ai-products", tagColor: "turquoise", label: "产品", feedLabel: "AI 产品", section: "产品发布/更新", guide: "可使用的 AI 产品、功能、应用、工具、API、平台和工程组件的发布更新。模型厂商发布的推理框架、算子库、硬件适配组件仍是产品，不能因为厂商名归成模型。" },
-  { key: "industry", tagColor: "orange", label: "行业", feedLabel: "行业动态", section: "行业动态", guide: "已发生的公司经营、融资并购、人事、合作、诉讼、政策、真实安全事故及调查进展。新闻由当事人发帖、带有态度，也不因此变成观点。" },
-  { key: "paper", tagColor: "violet", label: "论文", feedLabel: "论文", section: "论文研究", guide: "以新研究方法、实验设计与发现为核心的论文、技术报告、新基准或研究数据集。系统性红队实验属于研究；既有榜单成绩归模型，真实事故的新闻调查归行业。" },
-  { key: "tip", tagColor: "green", label: "教程", section: "技巧与观点", guide: "读者可以照着使用的方法、提示词、工具用法、工程实践复盘与技术讲解。重点是可复用的做法；单纯发布工具归产品，只有态度和预测而无做法归观点。", commentary: true },
-  { key: "opinion", tagColor: "purple", label: "观点", section: "技巧与观点", guide: "重点是作者的解释、判断、主张、预测、评论或访谈观点。讨论市场不自动归行业，作者是名人不自动归观点。", commentary: true },
+  { key: "competitor", tagColor: "red", label: "竞争情报", feedLabel: "竞争情报", section: "竞品动态", guide: "灵巧手和末端执行器同行（含自研手的整机厂讲自己的手）的新品、规格、价格、技术路线、融资、产能和量产、专利、关键人事、中标。主体是同行的一律归这里，即使是融资（不归资本与政策）或中标（不归招采与订单）。" },
+  { key: "tender", tagColor: "orange", label: "招采与订单", feedLabel: "招采与订单", section: "招采线索", guide: "采购意向、招标公告、变更、中标或成交结果，以及公开的真实订单和交付。中标方是同行时仍归这里，用实体标签补上同行。工业机械手（注塑、码垛、冲压、上下料）的采购不是灵巧手采购，按实际内容归类。" },
+  { key: "customer", tagColor: "blue", label: "客户动态", feedLabel: "客户动态", section: "客户动态", guide: "整机厂、具身大模型公司、科研实验室、数据采集企业的动作：融资、扩产、新平台、新数据采集项目、换用或评测灵巧手。讲的是“谁可能要买手”；同一家公司讲自研手时归竞争情报。" },
+  { key: "commercial", tagColor: "turquoise", label: "产业商业化", feedLabel: "产业商业化", section: "产业与供应链", guide: "没有明确主体客户的产业层面信息：场景落地、供应链变化（电机、减速器、丝杠、触觉传感器）、市场数据、行业报告、客户需求反馈。" },
+  { key: "capital-policy", tagColor: "purple", label: "资本与政策", feedLabel: "资本与政策", section: "资本与政策", guide: "非同行公司的投融资、产业政策、补贴、标准立项和起草单位征集、科研资助。同行的融资归竞争情报。" },
+  { key: "tech", tagColor: "violet", label: "技术前沿", feedLabel: "技术前沿", section: "技术前沿", guide: "VLA、灵巧操作、触觉感知、Sim-to-Real、数据采集、遥操作、力控的研究、开源和观点。论文写明用了哪款灵巧手时仍归这里，用实体标签补上那家公司。" },
 ] as const satisfies ReadonlyArray<{ key: string; tagColor: string; label: string; feedLabel?: string; section: string; guide: string; commentary?: true }>;
 
 /**
- * 这个行业最受关注的一类发布（AI 行业是新模型）：日报报头的“N 个新模型”、改分类后修订已出的报告都按它数。
+ * 这个行业最受关注的一类发布：日报报头的“N 条招采线索”、改分类后修订已出的报告都按它数。
  * category 是类别，tag 是标签，两者都对上才算；unit 接在数字后面。
  * 没有这样一类的行业设成 null，报头就不显示这个数。
  */
-export const RELEASE: { category: string; tag: string; unit: string } | null = { category: "ai-models", tag: "模型发布", unit: "个新模型" };
+export const RELEASE: { category: string; tag: string; unit: string } | null = { category: "tender", tag: "招标公告", unit: "条招采线索" };
 
 /** 周报月报的总述可以直接写、不必在报道里找到出处的行业通用词（小写）。站名会自动算进去。 */
-export const PLAIN_TERMS: readonly string[] = ["ai", "api", "llm", "gpu", "agi", "ceo", "ipo"];
+export const PLAIN_TERMS: readonly string[] = ["ai", "vla", "dof", "sdk", "ros", "ceo", "cto", "ipo"];
 
 /**
  * 内容理解一步给每篇资料判的“内容类型”（写在 prompts/content-understanding.md 里，改了类型要同步改那份提示词）。
  * 评分提示词（prompts/selection-score.md）按类型给五个维度不同的权重。
  */
-export const ITEM_TYPES = ["model_release", "product_launch", "tool_or_prompt", "research_paper", "industry_event", "opinion_analysis", "tutorial_explainer"] as const;
+export const ITEM_TYPES = ["competitor_move", "procurement", "customer_signal", "deployment_order", "research_paper", "capital_policy", "opinion_analysis"] as const;
 
 // ── 标签词表 ────────────────────────────────────────────────────────────────────────────
 
-/** 每篇资料的第一个标签必须是这些“分类标签”之一。 */
+/** 每篇资料的第一个标签必须是这些“分类标签”之一。最后一个（其他）是没给分类标签时的兜底。 */
 export const CATEGORY_TAGS = [
-  "产品更新", "模型发布", "论文/研究", "开源/仓库", "教程/实践", "现象/趋势", "大佬观点", "评测/基准", "安全/对齐", "行业动态", "政策/监管",
-  "非AI/通用工具", "其他",
+  "产品发布", "价格变化", "技术路线", "融资", "产能/量产", "采购意向", "招标公告", "中标结果", "订单/交付", "场景落地", "供应链", "合作", "人事",
+  "论文/研究", "开源", "政策", "标准", "观点", "其他",
 ] as const;
 
-/** 可选的主题标签。 */
+/** 可选的主题标签（来自信源表的检索关键词）。 */
 export const TOPIC_TAGS = [
-  "Agent", "编码", "推理", "多模态", "语音", "视频", "图像生成", "RAG", "端侧", "数据/训练", "搜索", "部署/工程", "开源生态", "具身智能", "MCP/工具调用",
+  "VLA", "机器人基础模型", "灵巧操作", "手内操作", "全身控制", "触觉感知", "视触觉", "力控", "遥操作", "数据采集", "Sim-to-Real", "跨本体", "模仿学习",
+  "人手视频学习", "腱绳驱动", "直驱", "连杆传动", "欠驱动", "微型执行器", "减速器/丝杠", "人形机器人", "双臂机器人",
 ] as const;
 
-/** 可选的实体标签（公司、机构、平台）。 */
-export const ENTITY_TAGS = ["OpenAI", "Anthropic", "DeepSeek", "DeepMind", "Google", "Meta", "Microsoft", "xAI", "Hugging Face", "GitHub", "arXiv"] as const;
+/** 可选的实体标签：我方、直接对手和最常被问到的几家竞品兼客户。 */
+export const ENTITY_TAGS = ["曦诺未来", "Sharpa", "舞肌科技", "Tesla Optimus", "Figure", "智元"] as const;
 
-/** 模型常写的近义词，统一成词表里的写法。 */
+/** 模型常写的近义词，统一成词表里的写法（英文写成小写）。 */
 export const TAG_SYNONYMS: Readonly<Record<string, string>> = {
-  "教程/玩法": "教程/实践", "技巧/最佳实践": "教程/实践", "合作/生态": "行业动态", "融资/收购": "行业动态", "公司动态": "行业动态",
-  合作: "行业动态", 生态: "行业动态", 融资: "行业动态", 收购: "行业动态", 投资: "行业动态", 并购: "行业动态",
-  政策: "政策/监管", 监管: "政策/监管", 法规: "政策/监管", 安全: "安全/对齐", 对齐: "安全/对齐",
+  发布: "产品发布", 新品: "产品发布", 新品发布: "产品发布", 产品更新: "产品发布", 产品: "产品发布",
+  价格: "价格变化", 降价: "价格变化", 涨价: "价格变化", 报价: "价格变化", 定价: "价格变化",
+  路线: "技术路线", 技术方案: "技术路线",
+  投资: "融资", 投融资: "融资", 收购: "融资", 并购: "融资", "融资/收购": "融资", ipo: "融资",
+  量产: "产能/量产", 产能: "产能/量产", 扩产: "产能/量产",
+  采购: "采购意向", 招标: "招标公告", 招采: "招标公告", 中标: "中标结果", 成交: "中标结果", 成交结果: "中标结果",
+  订单: "订单/交付", 交付: "订单/交付", 落地: "场景落地", 应用: "场景落地", 应用落地: "场景落地",
+  零部件: "供应链", 上游: "供应链", "合作/生态": "合作", 生态: "合作", 战略合作: "合作", 任命: "人事", 离职: "人事",
   论文: "论文/研究", 研究: "论文/研究", paper: "论文/研究", papers: "论文/研究",
-  "open-source": "开源/仓库", 开源: "开源/仓库", 仓库: "开源/仓库", repo: "开源/仓库",
-  教程: "教程/实践", 玩法: "教程/实践", 指南: "教程/实践", 技巧: "教程/实践", 最佳实践: "教程/实践", 实践: "教程/实践",
-  产品: "产品更新", 更新: "产品更新", 发布: "模型发布", 模型: "模型发布", 趋势: "现象/趋势", 现象: "现象/趋势", 观点: "大佬观点",
-  视频生成: "视频", 非ai: "非AI/通用工具", "non-ai": "非AI/通用工具", 通用工具: "非AI/通用工具", 工程工具: "非AI/通用工具",
-  安全扫描: "非AI/通用工具", devops: "非AI/通用工具", 行业: "行业动态", 动态: "行业动态",
+  "开源/仓库": "开源", 仓库: "开源", repo: "开源", "open-source": "开源",
+  "政策/监管": "政策", 监管: "政策", 补贴: "政策", 法规: "政策", 标准化: "标准", 国标: "标准",
+  大佬观点: "观点", 访谈: "观点", 评论: "观点", 分析: "观点",
+  具身大模型: "机器人基础模型", 基础模型: "机器人基础模型", 触觉: "触觉感知", 触觉传感: "触觉感知", 视触觉传感: "视触觉",
+  力控制: "力控", 遥操: "遥操作", 数采: "数据采集", "sim2real": "Sim-to-Real", "sim-to-real": "Sim-to-Real",
+  模仿: "模仿学习", 腱驱动: "腱绳驱动", 绳驱: "腱绳驱动", 直接驱动: "直驱", 连杆: "连杆传动", 减速器: "减速器/丝杠", 丝杠: "减速器/丝杠",
+  人形: "人形机器人", 双臂: "双臂机器人",
 };
 
 /** 网页前端展示的标签名：把内部斜杠写法换成自然短词，null 表示不对读者展示（存储、接口与后台仍保留原标签）。 */
 export const TAG_DISPLAY: Readonly<Record<string, string | null>> = {
+  "产能/量产": "产能与量产",
+  "订单/交付": "订单与交付",
   "论文/研究": "论文",
-  "开源/仓库": "开源",
-  "教程/实践": "教程",
-  "现象/趋势": "趋势",
-  "评测/基准": "评测",
-  "安全/对齐": "安全",
-  "政策/监管": "政策",
-  "数据/训练": "数据与训练",
-  "部署/工程": "工程部署",
-  "MCP/工具调用": "MCP 与工具调用",
-  "非AI/通用工具": null,
+  "减速器/丝杠": "减速器与丝杠",
 };
 
 // ── 公司与主体 ──────────────────────────────────────────────────────────────────────────
@@ -87,96 +88,70 @@ export const TAG_DISPLAY: Readonly<Record<string, string | null>> = {
  * aliases 给结构抽取模型看；orgNames 是这家公司发消息时开头用的组织名（公司、实验室、团队），
  * 在它自己的主题页上读者知道说的是谁，可以省去；otherNames 是公司的其他称呼（官方账号名、子品牌）。
  * 所有这些名字都用来认出说的是哪家公司，比如把事实的主体对到发布方。
+ * 每家公司在竞争和客户上的角色写在 prompts/watchlist.md。
  */
 export const ENTITIES: Record<string, { name: string; displayTag: string | null; aliases: string[]; orgNames?: string[]; otherNames?: string[] }> = {
-  "physical-intelligence": { name: "Physical Intelligence", displayTag: null, aliases: ["Physical Intelligence"] },
-  "generalist-ai": { name: "Generalist", displayTag: null, aliases: ["Generalist AI", "Generalist Robotics"] },
-  "skild-ai": { name: "Skild AI", displayTag: null, aliases: ["Skild AI"] },
-  "dyna-robotics": { name: "Dyna Robotics", displayTag: null, aliases: ["Dyna Robotics"] },
-  "figure-ai": { name: "Figure", displayTag: null, aliases: ["Figure AI", "Figure Robotics"] },
-  "tesla": { name: "Tesla", displayTag: null, aliases: ["Tesla", "Tesla Optimus", "特斯拉"] },
-  "unitree": { name: "宇树科技", displayTag: null, aliases: ["宇树科技", "Unitree Robotics", "Unitree"] },
-  "galbot": { name: "银河通用", displayTag: null, aliases: ["银河通用", "Galbot Robotics", "Galbot"] },
-  "sharpa": { name: "Sharpa", displayTag: null, aliases: ["Sharpa", "Sharpa Robotics"] },
-  "wuji-tech": { name: "舞肌科技", displayTag: null, aliases: ["舞肌科技", "WUJI TECH", "Wuji Hand"] },
-  "1x-technologies": { name: "1X", displayTag: null, aliases: ["1X Technologies", "1X NEO"] },
-  "sunday-robotics": { name: "Sunday Robotics", displayTag: null, aliases: ["Sunday Robotics"] },
-  "world-labs": { name: "World Labs", displayTag: null, aliases: ["World Labs"] },
-  "thinking-machines": { name: "Thinking Machines Lab", displayTag: null, aliases: ["Thinking Machines"] },
-  amd: { name: "AMD", displayTag: null, aliases: ["AMD", "Advanced Micro Devices"] },
-  openai: { name: "OpenAI", displayTag: "OpenAI", aliases: ["OpenAI", "ChatGPT", "Sora", "Codex", "GPT"], orgNames: ["OpenAI"], otherNames: ["OpenAI Developers"] },
-  anthropic: { name: "Anthropic", displayTag: "Anthropic", aliases: ["Anthropic", "Claude"], orgNames: ["Anthropic"], otherNames: ["Claude Code"] },
-  google: { name: "Google", displayTag: "Google", aliases: ["Google", "DeepMind", "Gemini", "谷歌"], orgNames: ["Google DeepMind", "Google Research", "Google", "DeepMind", "谷歌"], otherNames: ["Google AI", "Google Labs", "Google Cloud"] },
-  deepseek: { name: "DeepSeek", displayTag: "DeepSeek", aliases: ["DeepSeek", "深度求索"], orgNames: ["DeepSeek", "深度求索"] },
-  qwen: { name: "千问 Qwen", displayTag: null, aliases: ["Qwen", "通义", "阿里"], orgNames: ["通义千问", "通义实验室", "阿里巴巴", "阿里云", "阿里", "Qwen Team", "Qwen", "Alibaba"], otherNames: ["千问", "千问APP", "Alibaba Cloud"] },
-  kimi: { name: "月之暗面 / Kimi", displayTag: null, aliases: ["Kimi", "月之暗面", "Moonshot", "Kimi / 月之暗面"], orgNames: ["Moonshot AI", "月之暗面", "Kimi"] },
-  minimax: { name: "MiniMax", displayTag: null, aliases: ["MiniMax", "海螺"], orgNames: ["MiniMax", "稀宇科技"] },
-  zhipu: { name: "智谱 GLM", displayTag: null, aliases: ["智谱", "GLM", "Z.ai"], orgNames: ["智谱AI", "智谱", "Zhipu AI", "Z.ai"], otherNames: ["Zhipu"] },
-  xai: { name: "xAI", displayTag: "xAI", aliases: ["xAI", "Grok"], orgNames: ["SpaceX Super Intelligence", "SpaceXAI", "SpaceXSI", "xAI"], otherNames: ["Grok Bot"] },
-  meta: { name: "Meta", displayTag: "Meta", aliases: ["Meta", "Llama"], orgNames: ["Meta Superintelligence Labs", "Meta AI", "Meta"], otherNames: ["AI at Meta", "Muse"] },
-  microsoft: { name: "Microsoft", displayTag: "Microsoft", aliases: ["Microsoft", "微软", "Copilot"], orgNames: ["Microsoft Research", "Microsoft AI", "Microsoft", "微软"] },
-  nvidia: { name: "NVIDIA", displayTag: null, aliases: ["NVIDIA", "英伟达"], orgNames: ["NVIDIA", "英伟达"] },
-  "hugging-face": { name: "Hugging Face", displayTag: "Hugging Face", aliases: ["Hugging Face"], orgNames: ["Hugging Face", "HuggingFace"] },
-  cursor: { name: "Cursor", displayTag: null, aliases: ["Cursor", "Anysphere"], orgNames: ["Cursor"] },
-  openrouter: { name: "OpenRouter", displayTag: null, aliases: ["OpenRouter"], orgNames: ["OpenRouter"] },
+  // 我方
+  xynova: { name: "曦诺未来", displayTag: "曦诺未来", aliases: ["曦诺未来", "Xynova", "xynova-tech"], orgNames: ["曦诺未来", "Xynova"] },
+  // 直接对手
+  sharpa: { name: "Sharpa", displayTag: "Sharpa", aliases: ["Sharpa", "Sharpa Robotics", "Sharpa Wave"], orgNames: ["Sharpa"] },
+  "wuji-tech": { name: "舞肌科技", displayTag: "舞肌科技", aliases: ["舞肌科技", "WUJI TECH", "Wuji Hand", "舞肌"], orgNames: ["舞肌科技", "WUJI"] },
+  // 其他灵巧手同行
+  "inspire-robots": { name: "因时机器人", displayTag: null, aliases: ["因时机器人", "因时科技", "Inspire Robots"], orgNames: ["因时机器人", "因时科技", "因时"] },
+  linkerbot: { name: "灵心巧手", displayTag: null, aliases: ["灵心巧手", "Linkerbot", "LinkerHand"], orgNames: ["灵心巧手"] },
+  paxini: { name: "帕西尼感知科技", displayTag: null, aliases: ["帕西尼感知科技", "帕西尼", "PaXini"], orgNames: ["帕西尼"] },
+  brainco: { name: "强脑科技 BrainCo", displayTag: null, aliases: ["强脑科技", "BrainCo", "Revo"], orgNames: ["强脑科技", "BrainCo"] },
+  "shadow-robot": { name: "Shadow Robot", displayTag: null, aliases: ["Shadow Robot", "Shadow Dexterous Hand"], orgNames: ["Shadow Robot"] },
+  "wonik-robotics": { name: "Wonik Robotics（Allegro Hand）", displayTag: null, aliases: ["Wonik Robotics", "Allegro Hand", "원익로보틱스"], orgNames: ["Wonik Robotics", "WONIK ROBOTICS"] },
+  tesollo: { name: "Tesollo", displayTag: null, aliases: ["Tesollo", "TESOLLO", "DG-5F"], orgNames: ["Tesollo"] },
+  schunk: { name: "SCHUNK", displayTag: null, aliases: ["SCHUNK", "雄克"], orgNames: ["SCHUNK"] },
+  robotis: { name: "ROBOTIS", displayTag: null, aliases: ["ROBOTIS"], orgNames: ["ROBOTIS"] },
+  // 竞品兼客户
+  tesla: { name: "Tesla Optimus", displayTag: "Tesla Optimus", aliases: ["Tesla Optimus", "Tesla", "特斯拉", "Optimus"], orgNames: ["Tesla", "特斯拉"] },
+  "figure-ai": { name: "Figure", displayTag: "Figure", aliases: ["Figure AI", "Figure Robotics", "Figure"], orgNames: ["Figure"] },
+  agibot: { name: "智元机器人", displayTag: "智元", aliases: ["智元机器人", "智元", "AGIBOT", "AgiBot"], orgNames: ["智元机器人", "智元", "AGIBOT"] },
+  // 潜在客户：整机厂
+  unitree: { name: "宇树科技", displayTag: null, aliases: ["宇树科技", "Unitree Robotics", "Unitree"], orgNames: ["宇树科技", "宇树"] },
+  galbot: { name: "银河通用", displayTag: null, aliases: ["银河通用", "Galbot Robotics", "Galbot"], orgNames: ["银河通用"] },
+  "limx-dynamics": { name: "逐际动力", displayTag: null, aliases: ["逐际动力", "LimX Dynamics"], orgNames: ["逐际动力"] },
+  "1x-technologies": { name: "1X", displayTag: null, aliases: ["1X Technologies", "1X NEO"], orgNames: ["1X"] },
+  // 潜在客户：具身模型和数据采集公司
+  "physical-intelligence": { name: "Physical Intelligence", displayTag: null, aliases: ["Physical Intelligence"], orgNames: ["Physical Intelligence"] },
+  "skild-ai": { name: "Skild AI", displayTag: null, aliases: ["Skild AI"], orgNames: ["Skild AI", "Skild"] },
+  "generalist-ai": { name: "Generalist", displayTag: null, aliases: ["Generalist AI", "Generalist Robotics"], orgNames: ["Generalist"] },
+  "dyna-robotics": { name: "Dyna Robotics", displayTag: null, aliases: ["Dyna Robotics"], orgNames: ["Dyna Robotics", "Dyna"] },
+  "sunday-robotics": { name: "Sunday Robotics", displayTag: null, aliases: ["Sunday Robotics"], orgNames: ["Sunday Robotics"] },
+  nvidia: { name: "NVIDIA", displayTag: null, aliases: ["NVIDIA", "英伟达", "GR00T"], orgNames: ["NVIDIA", "英伟达"] },
+  "google-deepmind": { name: "Google DeepMind", displayTag: null, aliases: ["Google DeepMind", "DeepMind", "Gemini Robotics"], orgNames: ["Google DeepMind", "DeepMind"] },
+  "toyota-research": { name: "Toyota Research Institute", displayTag: null, aliases: ["Toyota Research Institute", "TRI", "丰田研究院"], orgNames: ["Toyota Research Institute"] },
 };
 
 /**
  * 身份词典：摘要和标题里出现的公司，必须在原文里也出现过，否则退回原标题、丢掉摘要（防止模型张冠李戴）。
- * 行业没有这个问题时可以留空数组。
+ * 只列需要严格核对的名字：我方和两家直接对手。产品名 Flex 2、Prima 1、W01 太常见，不单独作为身份依据。
  */
 export const IDENTITY_LEXICON: ReadonlyArray<{ id: string; name: string; patterns: RegExp[] }> = [
-  { id: "openai", name: "OpenAI", patterns: [/openai|chatgpt|\bgpt-?[o\d]|\bsora\b|\bcodex\b/i] },
-  { id: "anthropic", name: "Anthropic", patterns: [/anthropic|\bclaude\b/i, /\b(?:opus|sonnet|haiku)\s*\d+(?:[.\-]\d+)*\b/i, /\bfable\s*\d+(?:[.\-]\d+)*\b|\bmythos\b/i] },
-  { id: "google", name: "Google / Gemini", patterns: [/google|deepmind|\bgemini\b|notebooklm|\bveo\s?\d|\bAlphaFold\b|\bAMIE\b/i] },
-  { id: "deepseek", name: "DeepSeek", patterns: [/deepseek|深度求索/i] },
-  { id: "xai", name: "xAI / Grok", patterns: [/\bxai\b|\bgrok\b/i] },
-  { id: "meta", name: "Meta / Llama", patterns: [/\bMeta\b/, /\bmeta\s?ai\b|\bllama\b/i] },
-  { id: "microsoft", name: "Microsoft / Copilot", patterns: [/microsoft|copilot|微软/i] },
-  { id: "nvidia", name: "NVIDIA", patterns: [/nvidia|英伟达|\bnemotron\b|\bnemo\b|\bblackwell\b|\brubin(?:\s+ultra)?\b|\bcuda\b/i] },
-  { id: "qwen", name: "千问 Qwen", patterns: [/\bqwen|通义|千问/i] },
-  { id: "hugging-face", name: "Hugging Face", patterns: [/hugging\s?face/i] },
-  { id: "cursor", name: "Cursor", patterns: [/\bCursor\b/] },
-  { id: "kimi", name: "月之暗面 / Kimi", patterns: [/\bkimi\b|月之暗面|\bmoonshot\s?ai\b/i] },
-  { id: "openrouter", name: "OpenRouter", patterns: [/openrouter/i] },
-  { id: "minimax", name: "MiniMax", patterns: [/minimax/i] },
-  { id: "zhipu", name: "智谱 GLM", patterns: [/智谱|\bglm-?[4-9]/i] },
-  { id: "hunyuan", name: "腾讯混元", patterns: [/混元|hunyuan/i] },
-  { id: "doubao", name: "字节豆包", patterns: [/豆包|doubao|字节跳动|bytedance/i] },
-  { id: "mistral", name: "Mistral", patterns: [/mistral/i] },
-  { id: "perplexity", name: "Perplexity", patterns: [/\bPerplexity\b/] },
-  { id: "runway", name: "Runway", patterns: [/\brunway\b/i] },
-  { id: "suno", name: "Suno", patterns: [/\bsuno\b/i] },
-  { id: "midjourney", name: "Midjourney", patterns: [/midjourney/i] },
-  { id: "stability-ai", name: "Stability AI", patterns: [/stability\s?ai/i] },
-  { id: "elevenlabs", name: "ElevenLabs", patterns: [/eleven\s?labs/i] },
-  { id: "vllm", name: "vLLM", patterns: [/\bvllm\b/i] },
-  { id: "ollama", name: "Ollama", patterns: [/\bollama\b/i] },
-  { id: "windsurf", name: "Windsurf", patterns: [/windsurf/i] },
-  { id: "devin", name: "Devin", patterns: [/\bdevin\b/i] },
-  { id: "manus", name: "Manus", patterns: [/\bmanus\b/i] },
-  { id: "apple", name: "Apple AI", patterns: [/\bapple\s?(intelligence|silicon|ai)\b|苹果(智能|\s?AI)/i] },
-  { id: "amazon", name: "Amazon / AWS", patterns: [/amazon|\baws\b|亚马逊/i] },
-  { id: "baidu", name: "百度文心", patterns: [/百度|baidu|文心|\bernie\s?bot\b/i] },
+  { id: "xynova", name: "曦诺未来 / Xynova", patterns: [/曦诺|xynova/i] },
+  { id: "wuji-tech", name: "舞肌科技 / WUJI", patterns: [/舞肌|\bwuji\b/i] },
+  { id: "sharpa", name: "Sharpa", patterns: [/\bsharpa\b/i] },
 ];
 
 /** 这些域名上的文章，发布方就是对应的公司（托管平台如 GitHub、arXiv 不算）。 */
 export const PUBLISHER_DOMAINS: ReadonlyArray<{ entityId: string; domains: readonly string[] }> = [
-  { entityId: "openai", domains: ["openai.com"] },
-  { entityId: "anthropic", domains: ["anthropic.com", "claude.com"] },
-  { entityId: "google", domains: ["deepmind.google", "ai.google", "blog.google"] },
-  { entityId: "deepseek", domains: ["deepseek.com"] },
-  { entityId: "xai", domains: ["x.ai"] },
-  { entityId: "meta", domains: ["ai.meta.com"] },
-  { entityId: "microsoft", domains: ["microsoft.com"] },
-  { entityId: "nvidia", domains: ["nvidia.com"] },
-  { entityId: "qwen", domains: ["qwen.ai"] },
-  { entityId: "cursor", domains: ["cursor.com"] },
-  { entityId: "openrouter", domains: ["openrouter.ai"] },
+  { entityId: "sharpa", domains: ["sharpa.com"] },
+  { entityId: "inspire-robots", domains: ["inspire-robots.com"] },
+  { entityId: "linkerbot", domains: ["linkerbot.cn"] },
+  { entityId: "shadow-robot", domains: ["shadowrobot.com"] },
+  { entityId: "wonik-robotics", domains: ["allegrohand.com"] },
+  { entityId: "tesollo", domains: ["tesollo.com"] },
+  { entityId: "generalist-ai", domains: ["generalistai.com"] },
+  { entityId: "skild-ai", domains: ["skild.ai"] },
+  { entityId: "physical-intelligence", domains: ["physicalintelligence.company"] },
+  { entityId: "figure-ai", domains: ["figure.ai"] },
 ];
 
 /** 原文里的这些写法也算提到了对应公司。 */
 export const IDENTITY_CONTEXT_ALIASES: ReadonlyArray<{ entityId: string; pattern: RegExp }> = [
-  { entityId: "meta", pattern: /@AIatMeta\b/i },
-  { entityId: "zhipu", pattern: /\bZhipu(?:\s+AI\b|['’]s\b)/i },
+  { entityId: "wuji-tech", pattern: /@wuji_global\b/i },
+  { entityId: "sharpa", pattern: /@SharpaRobotics\b/i },
 ];

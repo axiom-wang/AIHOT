@@ -2,337 +2,441 @@
   "groups": [
     {
       "key": "company",
-      "name": "公司与模型",
-      "blurb": "追踪重点公司的模型发布、产品变化与动向"
+      "name": "竞品与客户",
+      "blurb": "直接对手、其他灵巧手同行、竞品兼客户和主要客户的动作"
     },
     {
       "key": "field",
       "name": "技术方向",
-      "blurb": "按技术方向深挖：Agent、多模态、具身智能……"
+      "blurb": "按技术方向看：VLA、触觉、遥操作与数据采集……"
     },
     {
       "key": "genre",
-      "name": "内容类型",
-      "blurb": "按内容形式看：新模型、论文、教程、观点……"
+      "name": "内容形态",
+      "blurb": "按内容看：新品、招标、中标、融资、论文……"
     }
   ],
   "topics": [
     {
-      "slug": "openai",
-      "name": "OpenAI / ChatGPT",
+      "slug": "xynova",
+      "name": "曦诺未来",
       "group": "company",
-      "entityId": "openai",
-      "definition": "GPT 系列模型、ChatGPT、Sora 的最新动作，以及 OpenAI 的战略与人事变化。"
-    },
-    {
-      "slug": "anthropic",
-      "name": "Anthropic / Claude",
-      "group": "company",
-      "entityId": "anthropic",
-      "definition": "Claude 模型和 Claude Code 的更新，以及 Anthropic 在安全研究与商业上的动向。"
-    },
-    {
-      "slug": "google",
-      "name": "Google / Gemini",
-      "group": "company",
-      "entityId": "google",
+      "entityId": "xynova",
       "aliases": [
-        "DeepMind"
+        "Xynova"
       ],
-      "definition": "Gemini、Veo 等模型进展，DeepMind 前沿研究，以及 Google 各条产品线的 AI 更新。"
+      "definition": "曦诺未来和 Flex 2、Prima 1 被报道、被比较、被论文使用的情况。"
     },
     {
-      "slug": "deepseek",
-      "name": "DeepSeek",
+      "slug": "sharpa",
+      "name": "Sharpa",
       "group": "company",
-      "entityId": "deepseek",
-      "definition": "深度求索的新模型、开源权重、技术报告，以及 API 价格与服务动态。"
+      "entityId": "sharpa",
+      "definition": "直接对手 Sharpa 的灵巧手、触觉、模型、价格、融资和客户动作。"
     },
     {
-      "slug": "qwen",
-      "name": "千问 Qwen",
+      "slug": "wuji-tech",
+      "name": "舞肌科技",
       "group": "company",
-      "entityId": "qwen",
-      "definition": "阿里千问 Qwen 从旗舰到端侧小模型的各代发布与开源动态。"
+      "entityId": "wuji-tech",
+      "aliases": [
+        "WUJI"
+      ],
+      "definition": "直接对手舞肌科技（WUJI）的直驱灵巧手、新品、价格、开源生态和客户动作。"
     },
     {
-      "slug": "kimi",
-      "name": "月之暗面 / Kimi",
+      "slug": "inspire-robots",
+      "name": "因时机器人",
       "group": "company",
-      "entityId": "kimi",
-      "aliases": ["Kimi / 月之暗面"],
-      "definition": "月之暗面的 Kimi 产品迭代、K 系列开源模型与长文本能力进展。"
+      "entityId": "inspire-robots",
+      "definition": "因时机器人的灵巧手和微型伺服电缸，新品、产能和客户。"
     },
     {
-      "slug": "minimax",
-      "name": "MiniMax",
+      "slug": "linkerbot",
+      "name": "灵心巧手",
       "group": "company",
-      "entityId": "minimax",
-      "definition": "MiniMax 的 M 系列模型、语音和音视频生成能力，以及开源与商业化动作。"
+      "entityId": "linkerbot",
+      "definition": "灵心巧手 LinkerHand 系列、数据采集方案和公司动态。"
     },
     {
-      "slug": "zhipu",
-      "name": "智谱 GLM",
+      "slug": "paxini",
+      "name": "帕西尼感知科技",
       "group": "company",
-      "entityId": "zhipu",
-      "definition": "智谱 GLM 系列的新模型与开源发布，重点看编程、推理和商业化进展。"
+      "entityId": "paxini",
+      "definition": "帕西尼的触觉传感器和灵巧手。"
     },
     {
-      "slug": "xai",
-      "name": "xAI / Grok",
+      "slug": "brainco",
+      "name": "强脑科技 BrainCo",
       "group": "company",
-      "entityId": "xai",
-      "definition": "马斯克旗下 xAI 的 Grok 模型迭代、算力集群建设，以及与 X 平台的整合。"
+      "entityId": "brainco",
+      "definition": "强脑科技的 Revo 灵巧手和智能假肢。"
     },
     {
-      "slug": "meta",
-      "name": "Meta / Llama",
+      "slug": "shadow-robot",
+      "name": "Shadow Robot",
       "group": "company",
-      "entityId": "meta",
-      "definition": "Meta 推出的 Llama、Muse 等模型，以及超级智能实验室和 Meta AI 产品动向。"
+      "entityId": "shadow-robot",
+      "definition": "Shadow Robot 的灵巧手和科研合作。"
     },
     {
-      "slug": "microsoft",
-      "name": "Microsoft / Copilot",
+      "slug": "wonik-robotics",
+      "name": "Wonik Robotics（Allegro Hand）",
       "group": "company",
-      "entityId": "microsoft",
-      "definition": "微软 Copilot 全线产品、Azure AI 云服务，以及与 OpenAI 合作的最新动向。"
+      "entityId": "wonik-robotics",
+      "aliases": [
+        "Allegro Hand"
+      ],
+      "definition": "Allegro Hand 的新品和科研使用情况。"
+    },
+    {
+      "slug": "tesollo",
+      "name": "Tesollo",
+      "group": "company",
+      "entityId": "tesollo",
+      "definition": "Tesollo 的灵巧手和夹爪，量产与合作伙伴。"
+    },
+    {
+      "slug": "tesla",
+      "name": "Tesla Optimus",
+      "group": "company",
+      "entityId": "tesla",
+      "aliases": [
+        "Optimus"
+      ],
+      "definition": "Optimus 和特斯拉自研手：设计、量产和供应链。"
+    },
+    {
+      "slug": "figure-ai",
+      "name": "Figure",
+      "group": "company",
+      "entityId": "figure-ai",
+      "definition": "Figure 的人形机器人和手、模型、融资和落地。"
+    },
+    {
+      "slug": "agibot",
+      "name": "智元机器人",
+      "group": "company",
+      "entityId": "agibot",
+      "aliases": [
+        "AGIBOT"
+      ],
+      "definition": "智元的人形机器人、灵巧手、数据采集和合作。"
+    },
+    {
+      "slug": "unitree",
+      "name": "宇树科技",
+      "group": "company",
+      "entityId": "unitree",
+      "definition": "宇树的人形机器人和配套灵巧手、融资和上市。"
+    },
+    {
+      "slug": "galbot",
+      "name": "银河通用",
+      "group": "company",
+      "entityId": "galbot",
+      "definition": "银河通用的机器人、模型、融资和落地。"
+    },
+    {
+      "slug": "limx-dynamics",
+      "name": "逐际动力",
+      "group": "company",
+      "entityId": "limx-dynamics",
+      "definition": "逐际动力的机器人、融资和落地。"
+    },
+    {
+      "slug": "1x-technologies",
+      "name": "1X",
+      "group": "company",
+      "entityId": "1x-technologies",
+      "definition": "1X 的 NEO 人形机器人、手、融资和交付。"
+    },
+    {
+      "slug": "physical-intelligence",
+      "name": "Physical Intelligence",
+      "group": "company",
+      "entityId": "physical-intelligence",
+      "definition": "Physical Intelligence 的机器人基础模型，以及它用的硬件。"
+    },
+    {
+      "slug": "skild-ai",
+      "name": "Skild AI",
+      "group": "company",
+      "entityId": "skild-ai",
+      "definition": "Skild AI 的机器人大脑、融资和硬件合作。"
+    },
+    {
+      "slug": "generalist-ai",
+      "name": "Generalist",
+      "group": "company",
+      "entityId": "generalist-ai",
+      "definition": "Generalist 的具身基础模型和数据采集。"
+    },
+    {
+      "slug": "dyna-robotics",
+      "name": "Dyna Robotics",
+      "group": "company",
+      "entityId": "dyna-robotics",
+      "definition": "Dyna Robotics 的模型、落地和融资。"
+    },
+    {
+      "slug": "sunday-robotics",
+      "name": "Sunday Robotics",
+      "group": "company",
+      "entityId": "sunday-robotics",
+      "definition": "Sunday 的家用机器人、手套数据采集和融资。"
     },
     {
       "slug": "nvidia",
-      "name": "NVIDIA 英伟达",
+      "name": "NVIDIA 机器人",
       "group": "company",
       "entityId": "nvidia",
-      "definition": "英伟达的新一代 GPU、CUDA 软件生态、机器人平台，以及 AI 算力供需变化。"
+      "aliases": [
+        "GR00T"
+      ],
+      "definition": "GR00T、Isaac 和 NVIDIA 的机器人研究与合作伙伴。"
     },
     {
-      "slug": "hugging-face",
-      "name": "Hugging Face",
+      "slug": "google-deepmind",
+      "name": "Google DeepMind 机器人",
       "group": "company",
-      "entityId": "hugging-face",
-      "definition": "Hugging Face 社区里最受关注的开源模型、数据集、工具和榜单变化。"
+      "entityId": "google-deepmind",
+      "aliases": [
+        "DeepMind"
+      ],
+      "definition": "Gemini Robotics 和 DeepMind 的操作研究。"
     },
     {
-      "slug": "cursor",
-      "name": "Cursor",
-      "group": "company",
-      "entityId": "cursor",
-      "definition": "Cursor 编辑器与编程 Agent 的功能迭代、自研模型和订阅定价变化。"
-    },
-    {
-      "slug": "openrouter",
-      "name": "OpenRouter",
-      "group": "company",
-      "entityId": "openrouter",
-      "definition": "OpenRouter 上的热门新模型、接口价格变化与开发者真实调用排行。"
-    },
-    {
-      "slug": "agent",
-      "name": "Agent 智能体",
+      "slug": "vla",
+      "name": "VLA 与机器人基础模型",
       "group": "field",
       "tags": [
-        "Agent"
+        "VLA",
+        "机器人基础模型"
       ],
-      "definition": "能自己拆任务、调工具、把活干完的智能体，涵盖 Claude Code、Manus 等产品、框架与评测。"
+      "definition": "视觉-语言-动作模型和机器人基础模型：谁发布了什么，用的什么手。"
     },
     {
-      "slug": "coding",
-      "name": "AI 编码",
+      "slug": "dexterous-manipulation",
+      "name": "灵巧操作",
       "group": "field",
       "tags": [
-        "编码"
+        "灵巧操作",
+        "手内操作"
       ],
-      "definition": "AI 编程助手、Vibe Coding 实践、代码模型评测，以及软件开发方式的变化。"
+      "definition": "灵巧操作和手内操作的研究与演示。"
     },
     {
-      "slug": "reasoning",
-      "name": "推理能力",
+      "slug": "tactile",
+      "name": "触觉感知",
       "group": "field",
       "tags": [
-        "推理"
+        "触觉感知",
+        "视触觉"
       ],
-      "definition": "主打先思考再作答的推理模型、思维链方法，以及数学与逻辑评测上的突破和争议。"
+      "definition": "灵巧手上的触觉和视触觉感知。"
     },
     {
-      "slug": "multimodal",
-      "name": "多模态",
+      "slug": "force-control",
+      "name": "力控",
       "group": "field",
       "tags": [
-        "多模态"
+        "力控"
       ],
-      "definition": "文字之外的图像理解、图文混排以及音视频输入输出模型与产品进展。"
+      "definition": "力控与柔顺操作。"
     },
     {
-      "slug": "image-gen",
-      "name": "图像生成",
+      "slug": "teleop-data",
+      "name": "遥操作与数据采集",
       "group": "field",
       "tags": [
-        "图像生成"
+        "遥操作",
+        "数据采集"
       ],
-      "definition": "文生图模型更新、修图与图像编辑能力，以及主流 AI 绘画创作工具。"
+      "definition": "遥操作设备、数据手套和机器人学习的数据采集。"
     },
     {
-      "slug": "video",
-      "name": "AI 视频",
+      "slug": "learning",
+      "name": "模仿学习与 Sim-to-Real",
       "group": "field",
       "tags": [
-        "视频"
+        "模仿学习",
+        "人手视频学习",
+        "跨本体",
+        "Sim-to-Real"
       ],
-      "definition": "文生视频模型、AI 视频编辑工具，以及影视和短片创作的新玩法。"
+      "definition": "模仿学习、从人手视频学习、跨本体迁移和 Sim-to-Real。"
     },
     {
-      "slug": "voice",
-      "name": "语音与音频",
+      "slug": "whole-body",
+      "name": "全身控制",
       "group": "field",
       "tags": [
-        "语音"
+        "全身控制"
       ],
-      "definition": "语音合成、实时语音对话、音乐生成和音频理解相关的模型与产品。"
+      "definition": "人形和移动操作机器人的全身控制。"
     },
     {
-      "slug": "embodied",
-      "name": "具身智能",
+      "slug": "actuation",
+      "name": "驱动与传动方案",
       "group": "field",
       "tags": [
-        "具身智能"
+        "腱绳驱动",
+        "直驱",
+        "连杆传动",
+        "欠驱动"
       ],
-      "definition": "装进机器人身体里的 AI，涵盖人形机器人、具身基础模型与真实场景操控。"
+      "definition": "腱绳、直驱、连杆和欠驱动：各家灵巧手怎么驱动。"
     },
     {
-      "slug": "on-device",
-      "name": "端侧 AI",
+      "slug": "components",
+      "name": "核心零部件",
       "group": "field",
       "tags": [
-        "端侧"
+        "微型执行器",
+        "减速器/丝杠"
       ],
-      "definition": "直接跑在手机和电脑本地的小模型、离线运行工具与端侧芯片进展。"
+      "definition": "灵巧手里的微型执行器、减速器和丝杠。"
     },
     {
-      "slug": "open-source",
-      "name": "开源生态",
+      "slug": "humanoid",
+      "name": "人形与双臂整机",
       "group": "field",
       "tags": [
-        "开源生态",
-        "开源/仓库"
+        "人形机器人",
+        "双臂机器人"
       ],
-      "definition": "开放权重、可下载自部署的模型，以及开源框架和 GitHub 上走红的 AI 项目。"
+      "definition": "需要装手的人形机器人和双臂机器人。"
     },
     {
-      "slug": "engineering",
-      "name": "部署工程",
-      "group": "field",
-      "tags": [
-        "部署/工程"
-      ],
-      "definition": "把大模型跑得更快、更省钱的工程实践：推理加速、显存优化、服务部署与基础设施。"
-    },
-    {
-      "slug": "data-training",
-      "name": "数据与训练",
-      "group": "field",
-      "tags": [
-        "数据/训练"
-      ],
-      "definition": "大模型的训练方法与数据工程：数据集构建、合成数据、预训练、后训练和算力成本。"
-    },
-    {
-      "slug": "safety",
-      "name": "安全对齐",
-      "group": "field",
-      "tags": [
-        "安全/对齐"
-      ],
-      "definition": "围绕模型可控与防滥用的安全研究：越狱与防御、模型行为分析、安全评测和治理框架。"
-    },
-    {
-      "slug": "mcp",
-      "name": "MCP 与工具调用",
-      "group": "field",
-      "tags": [
-        "MCP/工具调用"
-      ],
-      "definition": "让模型连上外部软件和数据的 MCP 协议、工具调用（Function Calling）及各类生态集成。"
-    },
-    {
-      "slug": "model-releases",
-      "name": "模型发布",
+      "slug": "product-launches",
+      "name": "新品发布",
       "group": "genre",
       "tags": [
-        "模型发布"
+        "产品发布"
       ],
-      "definition": "各家新模型发布、开源权重上线，以及重点版本的能力和价格变化。"
+      "definition": "新手、新机器人、新版本和它们的规格。"
     },
     {
-      "slug": "product-updates",
-      "name": "产品更新",
+      "slug": "pricing",
+      "name": "价格变化",
       "group": "genre",
       "tags": [
-        "产品更新"
+        "价格变化"
       ],
-      "definition": "AI 应用和工具的功能上新、改版与定价调整——看谁家的产品更好用或更贵了。"
+      "definition": "灵巧手和机器人的价格及调价。"
+    },
+    {
+      "slug": "tech-route",
+      "name": "技术路线",
+      "group": "genre",
+      "tags": [
+        "技术路线"
+      ],
+      "definition": "各家在驱动、感知和结构上的选择，以及选择的理由。"
+    },
+    {
+      "slug": "tender-notices",
+      "name": "招标与采购",
+      "group": "genre",
+      "tags": [
+        "采购意向",
+        "招标公告"
+      ],
+      "definition": "灵巧手和机器人实验平台的采购意向、招标公告。"
+    },
+    {
+      "slug": "tender-results",
+      "name": "中标结果",
+      "group": "genre",
+      "tags": [
+        "中标结果"
+      ],
+      "definition": "中标结果：谁中了标、什么品牌、多少钱。"
+    },
+    {
+      "slug": "orders",
+      "name": "订单与落地",
+      "group": "genre",
+      "tags": [
+        "订单/交付",
+        "场景落地"
+      ],
+      "definition": "真实订单、交付和场景落地。"
+    },
+    {
+      "slug": "funding",
+      "name": "融资",
+      "group": "genre",
+      "tags": [
+        "融资"
+      ],
+      "definition": "融资、上市和并购。"
+    },
+    {
+      "slug": "mass-production",
+      "name": "产能与量产",
+      "group": "genre",
+      "tags": [
+        "产能/量产"
+      ],
+      "definition": "产能、量产节点和工厂。"
+    },
+    {
+      "slug": "supply-chain",
+      "name": "供应链",
+      "group": "genre",
+      "tags": [
+        "供应链"
+      ],
+      "definition": "电机、减速器、丝杠、传感器等上游变化。"
+    },
+    {
+      "slug": "partnerships",
+      "name": "合作",
+      "group": "genre",
+      "tags": [
+        "合作"
+      ],
+      "definition": "合作与生态。"
+    },
+    {
+      "slug": "people",
+      "name": "人事",
+      "group": "genre",
+      "tags": [
+        "人事"
+      ],
+      "definition": "关键人物的加入、离开和任命。"
     },
     {
       "slug": "papers",
-      "name": "论文研究",
+      "name": "论文与开源",
       "group": "genre",
       "tags": [
-        "论文/研究"
+        "论文/研究",
+        "开源"
       ],
-      "definition": "值得精读的 AI 论文与科研成果，覆盖模型架构、训练方法、能力评测和理论发现。"
+      "definition": "论文、技术报告和开源项目。"
     },
     {
-      "slug": "benchmarks",
-      "name": "评测基准",
+      "slug": "policy-standards",
+      "name": "政策与标准",
       "group": "genre",
       "tags": [
-        "评测/基准"
+        "政策",
+        "标准"
       ],
-      "definition": "各大模型的第三方评测成绩、榜单变动，以及评测方法本身的争议。"
-    },
-    {
-      "slug": "tutorials",
-      "name": "教程实践",
-      "group": "genre",
-      "tags": [
-        "教程/实践"
-      ],
-      "definition": "上手就能用的实操文章：提示词写法、工作流搭建、工具用法与真实踩坑经验。"
+      "definition": "产业政策、补贴、标准和科研资助。"
     },
     {
       "slug": "opinions",
-      "name": "大佬观点",
+      "name": "观点",
       "group": "genre",
       "tags": [
-        "大佬观点"
+        "观点"
       ],
-      "definition": "行业关键人物的思考与交锋：创始人访谈、研究者论战与一线投资人判断。"
-    },
-    {
-      "slug": "trends",
-      "name": "现象与趋势",
-      "group": "genre",
-      "tags": [
-        "现象/趋势"
-      ],
-      "definition": "AI 正在带来的变化：新的使用方式、刚冒头的能力，以及对行业和社会的影响。"
-    },
-    {
-      "slug": "industry",
-      "name": "行业动态",
-      "group": "genre",
-      "tags": [
-        "行业动态"
-      ],
-      "definition": "AI 圈的商业大事件：融资并购、高层变动、巨头合作与竞争格局变化。"
-    },
-    {
-      "slug": "policy",
-      "name": "政策监管",
-      "group": "genre",
-      "tags": [
-        "政策/监管"
-      ],
-      "definition": "各国关于 AI 的法规立法、算力与模型出口管制，以及全球治理动向。"
+      "definition": "访谈、分析和行业判断。"
     }
   ]
 }

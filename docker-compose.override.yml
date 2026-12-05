@@ -1,0 +1,25 @@
+# 本站在框架之外加的服务。docker compose 会自动把这个文件和 docker-compose.yml 合起来用，
+# 所以照常 docker compose up -d --build 即可。
+#
+# werss：公众号转 RSS（rachelos/we-mp-rss），设计方案 6.5。
+#   后台只在本机打开：http://127.0.0.1:8001 。首次登录后立刻改默认密码，再用微信小号扫码授权。
+#   在 WeRSS 后台添加公众号后，复制它的 RSS 地址，把主机换成 werss（形如 http://werss:8001/…），
+#   在本站后台“信源”里按 rss 类型新建；.env 里要有 PRIVATE_FEED_HOSTS=werss，api 和 worker 才能直连它。
+#   数据（SQLite、授权状态）存在 Docker 卷 werss 里，跟数据库一样不随代码更新丢失。
+services:
+  werss:
+    image: rachelos/we-mp-rss:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8001:8001"
+    environment:
+      SECRET_KEY: ${WERSS_SECRET_KEY:-we-mp-rss}
+      # 授权过期提醒发到这个飞书机器人；SEND_CODE 打开后提醒里直接带扫码二维码。
+      FEISHU_WEBHOOK: ${WERSS_FEISHU_WEBHOOK:-}
+      SEND_CODE: ${WERSS_SEND_CODE:-True}
+      RSS_FULL_CONTEXT: "True"
+    volumes:
+      - werss:/app/data
+
+volumes:
+  werss: {}
