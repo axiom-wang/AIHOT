@@ -1,0 +1,13 @@
+{
+  "name": "@aihot/funding-feed",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./server": "./server.ts"
+  },
+  "dependencies": {
+    "@aihot/backend": "*",
+    "cheerio": "1.2.0",
+    "fast-xml-parser": "5.12.0"
+  }
+}

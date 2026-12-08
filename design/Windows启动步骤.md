@@ -27,11 +27,8 @@ node scripts/init-env.ts --llm-key <模型 API Key>
 | `COLLECT_ENABLED`、`MODEL_CALLS_ENABLED` | 先改成 `false`，第 5 步再打开 |
 | `SOCIALDATA_API_KEY` | 去掉行首的 `#`，填 X 接口的 key。只在本机之间拷贝，不要经过 Git、聊天工具 |
 | `EGRESS_PROXY_URL` | 去掉 `#`，写 `http://host.docker.internal:<代理端口>`；代理软件要打开“允许局域网连接” |
-| `WERSS_SECRET_KEY` | 去掉 `#`，填一串随机字符 |
-| `WERSS_FEISHU_WEBHOOK` | 选填：你本人的飞书机器人地址，WeRSS 授权过期时提醒你 |
+| `DAJIALA_KEY` | 去掉 `#`，填极致了的 key（公众号信源用，按次计费）。同样不要经过 Git、聊天工具 |
 | `LLM_BASE_URL`、`LLM_MODEL` | 默认 DeepSeek；用别家时改这两项 |
-
-`PRIVATE_FEED_HOSTS=werss` 已经在模板里，不用改。
 
 ## 3. 启动
 
@@ -40,21 +37,17 @@ docker compose up -d --build
 docker compose ps
 ```
 
-第一次要构建镜像，几分钟。`setup` 容器跑完数据库迁移、导入 53 个信源后退出，其余容器（`db`、`api`、`worker`、`web`、`werss`）保持运行。
+第一次要构建镜像，几分钟。`setup` 容器跑完数据库迁移、导入 53 个信源后退出，其余容器（`db`、`api`、`worker`、`web`）保持运行。
 
 - 网站：http://localhost:3000
 - 后台：http://localhost:3000/admin（管理员密码）
 - 自检：`docker compose exec web node scripts/smoke.ts --base http://localhost:3000`，最后一行是 `all checks passed`
 
-## 4. 接公众号（WeRSS）
+## 4. 接公众号（极致了）
 
-1. 打开 http://127.0.0.1:8001 ，用默认密码 `admin@123` 登录后立刻改密码。
-2. 用微信小号扫码授权。
-3. 按设计方案 6.5 的第一批名单添加公众号，第一批 12 个左右。
-4. 复制每个号的 RSS 地址，把其中的 `localhost:8001` 或 `127.0.0.1:8001` 换成 `werss:8001`。
-5. 本站后台“信源”里新建，类型选 rss，分级和挂靠公司按 6.5 的表。保存前点“预览”，核对每条都有发布时间。
-
-WeRSS 的数据存在 Docker 卷 `werss` 里，更新代码、重建镜像都不会丢。
+1. 确认 `.env` 里填了 `DAJIALA_KEY`，极致了账户里有余额。
+2. 查每个公众号的原始 ID（`gh_` 开头）：在该号任一篇文章的网页源码里搜 `user_name`，或在极致了控制台查。
+3. 本站后台“信源”里新建，类型选 mp_account，配置填 `{ "ghid": "gh_…", "nickname": "公众号名称" }`，分级和挂靠公司按设计方案 6.5 的表。这类信源不能“预览抓取”，保存后看第一次采集的结果。
 
 ## 5. 打开采集和模型
 
