@@ -1,5 +1,5 @@
 {
-  "$comment": "初始信源（灵巧手情报站第一批）：启动时补入尚未入库的信源（scripts/seed.ts），已经入库的不会被覆盖。之后在后台“信源”里新建、修改和暂停。字段说明见 docs/customize.md，分批计划见 design/灵巧手产业情报站-设计方案.md 第 6 节。",
+  "$comment": "初始信源（灵巧手情报站第一至三批）：启动时补入尚未入库的信源（scripts/seed.ts），已经入库的不会被覆盖。之后在后台“信源”里新建、修改和暂停。字段说明见 docs/customize.md，分批计划见 design/灵巧手产业情报站-设计方案.md 第 6 节。",
   "sources": [
     {
       "id": "rss-sharpa-news",
@@ -600,8 +600,7 @@
         "query": "from:DrJimFan -filter:replies",
         "searchType": "Latest"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T2"
     },
     {
       "id": "x-svlevine",
@@ -623,8 +622,7 @@
         "query": "from:chelseabfinn -filter:replies",
         "searchType": "Latest"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T2"
     },
     {
       "id": "x-lerrelpinto",
@@ -634,8 +632,7 @@
         "query": "from:LerrelPinto -filter:replies",
         "searchType": "Latest"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T2"
     },
     {
       "id": "x-chris-j-paxton",
@@ -645,8 +642,7 @@
         "query": "from:chris_j_paxton -filter:replies",
         "searchType": "Latest"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T2"
     },
     {
       "id": "x-peteflorence",
@@ -668,8 +664,7 @@
         "query": "from:AjayMandlekar -filter:replies",
         "searchType": "Latest"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T2"
     },
     {
       "id": "x-songshuran",
@@ -679,8 +674,7 @@
         "query": "from:SongShuran -filter:replies",
         "searchType": "Latest"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T2"
     },
     {
       "id": "x-kenny--shaw",
@@ -690,8 +684,7 @@
         "query": "from:kenny__shaw -filter:replies",
         "searchType": "Latest"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T2"
     },
     {
       "id": "x-xiaolonw",
@@ -701,8 +694,7 @@
         "query": "from:xiaolonw -filter:replies",
         "searchType": "Latest"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T2"
     },
     {
       "id": "x-qinyuzhe",
@@ -712,8 +704,7 @@
         "query": "from:QinYuzhe -filter:replies",
         "searchType": "Latest"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T2"
     },
     {
       "id": "x--albertorod-",
@@ -723,8 +714,7 @@
         "query": "from:_albertorod_ -filter:replies",
         "searchType": "Latest"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T2"
     },
     {
       "id": "x-yifanhou2",
@@ -734,8 +724,7 @@
         "query": "from:yifanhou2 -filter:replies",
         "searchType": "Latest"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T2"
     },
     {
       "id": "x-zhu-xinghao",
@@ -745,8 +734,7 @@
         "query": "from:zhu_xinghao -filter:replies",
         "searchType": "Latest"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T2"
     },
     {
       "id": "x-adcock-brett",
@@ -828,8 +816,7 @@
         "query": "from:tao_robotics -filter:replies",
         "searchType": "Latest"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T2"
     },
     {
       "id": "x-leokharon",
@@ -839,8 +826,7 @@
         "query": "from:LeoKharon -filter:replies",
         "searchType": "Latest"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T2"
     },
     {
       "id": "x-johnkoetsier",
@@ -850,8 +836,1051 @@
         "query": "from:johnkoetsier -filter:replies",
         "searchType": "Latest"
       },
-      "tier": "T2",
-      "enabled": false
+      "tier": "T2"
+    },
+    {
+      "id": "rss-arxiv-dexterous-hand",
+      "name": "arXiv：灵巧手硬件与操作",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://export.arxiv.org/api/query?search_query=cat:cs.RO+AND+(abs:%22dexterous+hand%22+OR+abs:%22dexterous+manipulation%22)&sortBy=submittedDate&sortOrder=descending&max_results=50",
+        "summaryIsBody": true,
+        "_aihot": {
+          "initialBackfillLimit": 10
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 360,
+      "tags": [
+        "论文"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "rss-arxiv-tactile-force",
+      "name": "arXiv：触觉与力控",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://export.arxiv.org/api/query?search_query=cat:cs.RO+AND+(abs:tactile+OR+abs:%22force+control%22)&sortBy=submittedDate&sortOrder=descending&max_results=50",
+        "summaryIsBody": true,
+        "_aihot": {
+          "initialBackfillLimit": 10
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 360,
+      "tags": [
+        "论文"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "rss-arxiv-teleop-data",
+      "name": "arXiv：遥操作与数据采集",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://export.arxiv.org/api/query?search_query=cat:cs.RO+AND+(abs:teleoperation+OR+abs:%22data+collection%22)+AND+(abs:dexterous+OR+abs:hand)&sortBy=submittedDate&sortOrder=descending&max_results=50",
+        "summaryIsBody": true,
+        "_aihot": {
+          "initialBackfillLimit": 10
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 360,
+      "tags": [
+        "论文"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "json-hf-lerobot-models",
+      "name": "Hugging Face LeRobot：模型",
+      "kind": "json_list",
+      "config": {
+        "url": "https://huggingface.co/api/models?author=lerobot&sort=createdAt&direction=-1&limit=20",
+        "mode": "json_api",
+        "titlePaths": [
+          "id"
+        ],
+        "urlTemplate": "https://huggingface.co/{raw:id}",
+        "publishedAtPath": "createdAt",
+        "externalIdPath": "_id",
+        "_aihot": {
+          "initialBackfillLimit": 5
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 360,
+      "tags": [
+        "开源"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "json-hf-lerobot-datasets",
+      "name": "Hugging Face LeRobot：数据集",
+      "kind": "json_list",
+      "config": {
+        "url": "https://huggingface.co/api/datasets?author=lerobot&sort=createdAt&direction=-1&limit=20&full=true",
+        "mode": "json_api",
+        "titlePaths": [
+          "id"
+        ],
+        "summaryPaths": [
+          "description"
+        ],
+        "urlTemplate": "https://huggingface.co/datasets/{raw:id}",
+        "publishedAtPath": "createdAt",
+        "externalIdPath": "_id",
+        "_aihot": {
+          "initialBackfillLimit": 5
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 360,
+      "tags": [
+        "开源"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "rss-github-wuji-sdk",
+      "name": "GitHub：舞肌灵巧手 SDK 发布",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://github.com/wuji-technology/wuji-sdk/releases.atom",
+        "_aihot": {
+          "initialBackfillLimit": 5
+        },
+        "detail": {
+          "maxFetches": 5,
+          "publishedAtSelector": "relative-time"
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": "wuji-tech",
+      "participation_mode": "editorial",
+      "interval_minutes": 360,
+      "tags": [
+        "开源"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "rss-github-lerobot",
+      "name": "GitHub：LeRobot 发布",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://github.com/huggingface/lerobot/releases.atom",
+        "_aihot": {
+          "initialBackfillLimit": 5
+        },
+        "detail": {
+          "maxFetches": 5,
+          "publishedAtSelector": "relative-time"
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 360,
+      "tags": [
+        "开源"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "json-nsf-dexterous-manipulation",
+      "name": "美国 NSF 资助：dexterous manipulation",
+      "kind": "json_list",
+      "config": {
+        "url": "https://api.nsf.gov/services/v1/awards.json?dateStart=01/01/2025&rpp=25&keyword=%22dexterous%20manipulation%22&printFields=id,title,date,awardeeName,abstractText",
+        "mode": "json_api",
+        "itemsPath": "response.award",
+        "titlePaths": [
+          "title"
+        ],
+        "summaryPaths": [
+          "abstractText"
+        ],
+        "summaryIsBody": true,
+        "urlTemplate": "https://www.nsf.gov/awardsearch/showAward?AWD_ID={id}",
+        "publishedAtPath": "date",
+        "externalIdPath": "id",
+        "_aihot": {
+          "initialBackfillLimit": 5
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 1440,
+      "tags": [
+        "政策",
+        "科研资助"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "json-nsf-robotic-hand",
+      "name": "美国 NSF 资助：robotic hand",
+      "kind": "json_list",
+      "config": {
+        "url": "https://api.nsf.gov/services/v1/awards.json?dateStart=01/01/2025&rpp=25&keyword=%22robotic%20hand%22&printFields=id,title,date,awardeeName,abstractText",
+        "mode": "json_api",
+        "itemsPath": "response.award",
+        "titlePaths": [
+          "title"
+        ],
+        "summaryPaths": [
+          "abstractText"
+        ],
+        "summaryIsBody": true,
+        "urlTemplate": "https://www.nsf.gov/awardsearch/showAward?AWD_ID={id}",
+        "publishedAtPath": "date",
+        "externalIdPath": "id",
+        "_aihot": {
+          "initialBackfillLimit": 5
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 1440,
+      "tags": [
+        "政策",
+        "科研资助"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "json-cninfo-003021",
+      "name": "巨潮资讯：兆威机电（003021）公告",
+      "kind": "json_list",
+      "config": {
+        "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query?pageNum=1&pageSize=30&column=szse&tabName=fulltext&stock=003021,9900039718",
+        "mode": "json_api",
+        "method": "POST",
+        "bodyJson": {},
+        "itemsPath": "announcements",
+        "titlePaths": [
+          "announcementTitle"
+        ],
+        "summaryPaths": [
+          "announcementTitle"
+        ],
+        "summaryIsBody": true,
+        "urlTemplate": "https://static.cninfo.com.cn/{raw:adjunctUrl}",
+        "publishedAtPath": "announcementTime",
+        "publishedAtUnit": "epoch_ms",
+        "externalIdPath": "announcementId",
+        "_aihot": {
+          "initialBackfillLimit": 5
+        },
+        "ingestNoiseFilter": {
+          "dropMarkersTitleOnly": [
+            "独立董事",
+            "法律意见书",
+            "股东会",
+            "股东大会",
+            "董事会决议",
+            "董事会会议决议",
+            "监事会",
+            "担保",
+            "委托理财",
+            "公司章程",
+            "核查意见",
+            "提名",
+            "声明与承诺",
+            "议事规则",
+            "工作细则",
+            "管理制度",
+            "证券变动月报表",
+            "股份发行人证券变动"
+          ],
+          "keepIfMatches": [
+            "机器人",
+            "灵巧手",
+            "具身",
+            "人形"
+          ]
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 240,
+      "tags": [
+        "证券披露"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "json-cninfo-688836",
+      "name": "巨潮资讯：宇树科技（688836）公告",
+      "kind": "json_list",
+      "config": {
+        "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query?pageNum=1&pageSize=30&column=sse&tabName=fulltext&stock=688836,9920000091",
+        "mode": "json_api",
+        "method": "POST",
+        "bodyJson": {},
+        "itemsPath": "announcements",
+        "titlePaths": [
+          "announcementTitle"
+        ],
+        "summaryPaths": [
+          "announcementTitle"
+        ],
+        "summaryIsBody": true,
+        "urlTemplate": "https://static.cninfo.com.cn/{raw:adjunctUrl}",
+        "publishedAtPath": "announcementTime",
+        "publishedAtUnit": "epoch_ms",
+        "externalIdPath": "announcementId",
+        "_aihot": {
+          "initialBackfillLimit": 5
+        },
+        "ingestNoiseFilter": {
+          "dropMarkersTitleOnly": [
+            "独立董事",
+            "法律意见书",
+            "股东会",
+            "股东大会",
+            "董事会决议",
+            "董事会会议决议",
+            "监事会",
+            "担保",
+            "委托理财",
+            "公司章程",
+            "核查意见",
+            "提名",
+            "声明与承诺",
+            "议事规则",
+            "工作细则",
+            "管理制度",
+            "证券变动月报表",
+            "股份发行人证券变动"
+          ],
+          "keepIfMatches": [
+            "机器人",
+            "灵巧手",
+            "具身",
+            "人形"
+          ]
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": "unitree",
+      "participation_mode": "editorial",
+      "interval_minutes": 240,
+      "tags": [
+        "证券披露"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "json-cninfo-688585",
+      "name": "巨潮资讯：上纬新材（688585）公告",
+      "kind": "json_list",
+      "config": {
+        "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query?pageNum=1&pageSize=30&column=sse&tabName=fulltext&stock=688585,9900042956",
+        "mode": "json_api",
+        "method": "POST",
+        "bodyJson": {},
+        "itemsPath": "announcements",
+        "titlePaths": [
+          "announcementTitle"
+        ],
+        "summaryPaths": [
+          "announcementTitle"
+        ],
+        "summaryIsBody": true,
+        "urlTemplate": "https://static.cninfo.com.cn/{raw:adjunctUrl}",
+        "publishedAtPath": "announcementTime",
+        "publishedAtUnit": "epoch_ms",
+        "externalIdPath": "announcementId",
+        "_aihot": {
+          "initialBackfillLimit": 5
+        },
+        "ingestNoiseFilter": {
+          "dropMarkersTitleOnly": [
+            "独立董事",
+            "法律意见书",
+            "股东会",
+            "股东大会",
+            "董事会决议",
+            "董事会会议决议",
+            "监事会",
+            "担保",
+            "委托理财",
+            "公司章程",
+            "核查意见",
+            "提名",
+            "声明与承诺",
+            "议事规则",
+            "工作细则",
+            "管理制度",
+            "证券变动月报表",
+            "股份发行人证券变动"
+          ],
+          "keepIfMatches": [
+            "机器人",
+            "灵巧手",
+            "具身",
+            "人形"
+          ]
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 240,
+      "tags": [
+        "证券披露"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "json-cninfo-603728",
+      "name": "巨潮资讯：鸣志电器（603728）公告",
+      "kind": "json_list",
+      "config": {
+        "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query?pageNum=1&pageSize=30&column=sse&tabName=fulltext&stock=603728,9900030819",
+        "mode": "json_api",
+        "method": "POST",
+        "bodyJson": {},
+        "itemsPath": "announcements",
+        "titlePaths": [
+          "announcementTitle"
+        ],
+        "summaryPaths": [
+          "announcementTitle"
+        ],
+        "summaryIsBody": true,
+        "urlTemplate": "https://static.cninfo.com.cn/{raw:adjunctUrl}",
+        "publishedAtPath": "announcementTime",
+        "publishedAtUnit": "epoch_ms",
+        "externalIdPath": "announcementId",
+        "_aihot": {
+          "initialBackfillLimit": 5
+        },
+        "ingestNoiseFilter": {
+          "dropMarkersTitleOnly": [
+            "独立董事",
+            "法律意见书",
+            "股东会",
+            "股东大会",
+            "董事会决议",
+            "董事会会议决议",
+            "监事会",
+            "担保",
+            "委托理财",
+            "公司章程",
+            "核查意见",
+            "提名",
+            "声明与承诺",
+            "议事规则",
+            "工作细则",
+            "管理制度",
+            "证券变动月报表",
+            "股份发行人证券变动"
+          ],
+          "keepIfMatches": [
+            "机器人",
+            "灵巧手",
+            "具身",
+            "人形"
+          ]
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 240,
+      "tags": [
+        "证券披露"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "json-cninfo-002979",
+      "name": "巨潮资讯：雷赛智能（002979）公告",
+      "kind": "json_list",
+      "config": {
+        "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query?pageNum=1&pageSize=30&column=szse&tabName=fulltext&stock=002979,9900023947",
+        "mode": "json_api",
+        "method": "POST",
+        "bodyJson": {},
+        "itemsPath": "announcements",
+        "titlePaths": [
+          "announcementTitle"
+        ],
+        "summaryPaths": [
+          "announcementTitle"
+        ],
+        "summaryIsBody": true,
+        "urlTemplate": "https://static.cninfo.com.cn/{raw:adjunctUrl}",
+        "publishedAtPath": "announcementTime",
+        "publishedAtUnit": "epoch_ms",
+        "externalIdPath": "announcementId",
+        "_aihot": {
+          "initialBackfillLimit": 5
+        },
+        "ingestNoiseFilter": {
+          "dropMarkersTitleOnly": [
+            "独立董事",
+            "法律意见书",
+            "股东会",
+            "股东大会",
+            "董事会决议",
+            "董事会会议决议",
+            "监事会",
+            "担保",
+            "委托理财",
+            "公司章程",
+            "核查意见",
+            "提名",
+            "声明与承诺",
+            "议事规则",
+            "工作细则",
+            "管理制度",
+            "证券变动月报表",
+            "股份发行人证券变动"
+          ],
+          "keepIfMatches": [
+            "机器人",
+            "灵巧手",
+            "具身",
+            "人形"
+          ]
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 240,
+      "tags": [
+        "证券披露"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "json-cninfo-603662",
+      "name": "巨潮资讯：柯力传感（603662）公告",
+      "kind": "json_list",
+      "config": {
+        "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query?pageNum=1&pageSize=30&column=sse&tabName=fulltext&stock=603662,9900035557",
+        "mode": "json_api",
+        "method": "POST",
+        "bodyJson": {},
+        "itemsPath": "announcements",
+        "titlePaths": [
+          "announcementTitle"
+        ],
+        "summaryPaths": [
+          "announcementTitle"
+        ],
+        "summaryIsBody": true,
+        "urlTemplate": "https://static.cninfo.com.cn/{raw:adjunctUrl}",
+        "publishedAtPath": "announcementTime",
+        "publishedAtUnit": "epoch_ms",
+        "externalIdPath": "announcementId",
+        "_aihot": {
+          "initialBackfillLimit": 5
+        },
+        "ingestNoiseFilter": {
+          "dropMarkersTitleOnly": [
+            "独立董事",
+            "法律意见书",
+            "股东会",
+            "股东大会",
+            "董事会决议",
+            "董事会会议决议",
+            "监事会",
+            "担保",
+            "委托理财",
+            "公司章程",
+            "核查意见",
+            "提名",
+            "声明与承诺",
+            "议事规则",
+            "工作细则",
+            "管理制度",
+            "证券变动月报表",
+            "股份发行人证券变动"
+          ],
+          "keepIfMatches": [
+            "机器人",
+            "灵巧手",
+            "具身",
+            "人形"
+          ]
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 240,
+      "tags": [
+        "证券披露"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "json-cninfo-300007",
+      "name": "巨潮资讯：汉威科技（300007）公告",
+      "kind": "json_list",
+      "config": {
+        "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query?pageNum=1&pageSize=30&column=szse&tabName=fulltext&stock=300007,9900008312",
+        "mode": "json_api",
+        "method": "POST",
+        "bodyJson": {},
+        "itemsPath": "announcements",
+        "titlePaths": [
+          "announcementTitle"
+        ],
+        "summaryPaths": [
+          "announcementTitle"
+        ],
+        "summaryIsBody": true,
+        "urlTemplate": "https://static.cninfo.com.cn/{raw:adjunctUrl}",
+        "publishedAtPath": "announcementTime",
+        "publishedAtUnit": "epoch_ms",
+        "externalIdPath": "announcementId",
+        "_aihot": {
+          "initialBackfillLimit": 5
+        },
+        "ingestNoiseFilter": {
+          "dropMarkersTitleOnly": [
+            "独立董事",
+            "法律意见书",
+            "股东会",
+            "股东大会",
+            "董事会决议",
+            "董事会会议决议",
+            "监事会",
+            "担保",
+            "委托理财",
+            "公司章程",
+            "核查意见",
+            "提名",
+            "声明与承诺",
+            "议事规则",
+            "工作细则",
+            "管理制度",
+            "证券变动月报表",
+            "股份发行人证券变动"
+          ],
+          "keepIfMatches": [
+            "机器人",
+            "灵巧手",
+            "具身",
+            "人形"
+          ]
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 240,
+      "tags": [
+        "证券披露"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "rss-deepmind-blog",
+      "name": "Google DeepMind：博客",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://deepmind.google/blog/rss.xml",
+        "_aihot": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": "google-deepmind",
+      "participation_mode": "editorial",
+      "interval_minutes": 240,
+      "tags": [
+        "具身算法企业",
+        "官方"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "rss-nvidia-srl",
+      "name": "NVIDIA 机器人研究（Seattle Robotics Lab）",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://research.nvidia.com/labs/srl/index.xml",
+        "_aihot": {
+          "initialBackfillLimit": 8
+        },
+        "allowUrlPrefixes": [
+          "https://research.nvidia.com/labs/srl/publication/"
+        ]
+      },
+      "tier": "T1",
+      "owner_entity_id": "nvidia",
+      "participation_mode": "editorial",
+      "interval_minutes": 240,
+      "tags": [
+        "具身算法企业",
+        "官方"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "rss-ieee-ras",
+      "name": "IEEE Robotics and Automation Society：新闻",
+      "kind": "rss",
+      "config": {
+        "feedUrl": "https://www.ieee-ras.org/feed/",
+        "_aihot": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 240,
+      "tags": [
+        "政策与标准"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "web-bhic-news",
+      "name": "北京人形机器人创新中心：新闻",
+      "kind": "web_list",
+      "config": {
+        "url": "https://www.x-humanoid.com/news.html",
+        "parseMode": "html",
+        "itemSelector": "div.row > div.item.col-md-4",
+        "linkSelector": "a.multiline-ellipsis",
+        "titleSelector": "a.multiline-ellipsis",
+        "publishedAtSelector": ".item2 .col-md-6",
+        "allowUrlPrefixes": [
+          "https://www.x-humanoid.com/news-view-"
+        ],
+        "_aihot": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 240,
+      "tags": [
+        "科研机构",
+        "官方"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "web-shlab-news",
+      "name": "上海人工智能实验室：新闻动态",
+      "kind": "web_list",
+      "config": {
+        "url": "https://www.shlab.org.cn/info",
+        "parseMode": "html",
+        "itemSelector": "div.m-list13 > div.itembox > a",
+        "linkSelector": "a",
+        "titleSelector": "h2",
+        "publishedAtSelector": ".u-time",
+        "allowUrlPrefixes": [
+          "https://www.shlab.org.cn/news/"
+        ],
+        "_aihot": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 240,
+      "tags": [
+        "科研机构",
+        "官方"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "web-sjtu-robotics-news",
+      "name": "上海交大自主机器人实验室：实验室新闻",
+      "kind": "web_list",
+      "config": {
+        "url": "https://robotics.sjtu.edu.cn/xyxw.html",
+        "parseMode": "html",
+        "itemSelector": "div.ny_kb > div.u6 > li",
+        "linkSelector": "a",
+        "titleSelector": ".txt",
+        "allowUrlPrefixes": [
+          "https://robotics.sjtu.edu.cn/xyxw/"
+        ],
+        "detail": {
+          "maxFetches": 3,
+          "publishedAtRegex": "日期：(\\d{4}-\\d{2}-\\d{2})"
+        },
+        "_aihot": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 720,
+      "tags": [
+        "科研机构",
+        "官方"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "web-ndrc-notices",
+      "name": "国家发展改革委：通知",
+      "kind": "web_list",
+      "config": {
+        "url": "https://www.ndrc.gov.cn/xxgk/zcfb/tz/",
+        "parseMode": "html",
+        "itemSelector": "div.list > ul.u-list > li",
+        "linkSelector": "a",
+        "titleSelector": "a",
+        "publishedAtSelector": "span",
+        "allowUrlPrefixes": [
+          "https://www.ndrc.gov.cn/xxgk/zcfb/tz/"
+        ],
+        "_aihot": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 240,
+      "tags": [
+        "政策与标准"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "web-most-notices",
+      "name": "科技部：通知通告",
+      "kind": "web_list",
+      "config": {
+        "url": "https://www.most.gov.cn/tztg/",
+        "parseMode": "html",
+        "itemSelector": "ul.info_list2 > li",
+        "linkSelector": "a",
+        "titleSelector": "a",
+        "publishedAtSelector": "span.date",
+        "allowUrlPrefixes": [
+          "https://www.most.gov.cn/"
+        ],
+        "_aihot": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 240,
+      "tags": [
+        "政策与标准"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "web-cie-news",
+      "name": "中国电子学会：学会新闻",
+      "kind": "web_list",
+      "config": {
+        "url": "https://www.cie.org.cn/list_42/",
+        "parseMode": "html",
+        "itemSelector": "ul.headlines-list > li",
+        "linkSelector": "a",
+        "titleSelector": "a",
+        "publishedAtSelector": "span",
+        "allowUrlPrefixes": [
+          "https://www.cie.org.cn/list_42/"
+        ],
+        "_aihot": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 240,
+      "tags": [
+        "政策与标准"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "web-cria-news",
+      "name": "中国机器人产业联盟：最新动态",
+      "kind": "web_list",
+      "config": {
+        "url": "https://cria.mei.net.cn/",
+        "parseMode": "html",
+        "itemSelector": "div.homeNewHeadListTxtCon",
+        "linkSelector": "a",
+        "titleSelector": "a",
+        "allowUrlPrefixes": [
+          "https://cria.mei.net.cn/news.asp"
+        ],
+        "detail": {
+          "maxFetches": 3,
+          "publishedAtRegex": "发布时间：(\\d{4}-\\d{2}-\\d{2})",
+          "titleSelector": ".content h1",
+          "titleAuthoritative": true
+        },
+        "_aihot": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 720,
+      "tags": [
+        "政策与标准"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "web-nsfc-notices",
+      "name": "国家自然科学基金委：通知通告",
+      "kind": "web_list",
+      "config": {
+        "url": "https://www.nsfc.gov.cn/p1/3381/2822/tzsm1.html",
+        "parseMode": "html",
+        "itemSelector": "ul.wzy-ul > li.wzy-item",
+        "linkSelector": "a.wzy-box-c",
+        "titleSelector": "a.wzy-box-c",
+        "publishedAtSelector": ".wzy-item-time > div:last-child",
+        "allowUrlPrefixes": [
+          "https://www.nsfc.gov.cn/p1/3381/2822/"
+        ],
+        "detail": {
+          "maxFetches": 5,
+          "titleSelector": ".detail-title",
+          "titleAuthoritative": true
+        },
+        "_aihot": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 240,
+      "tags": [
+        "政策与标准",
+        "科研资助"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "json-miittc8-news",
+      "name": "工信部人形机器人与具身智能标委会：新闻动态",
+      "kind": "json_list",
+      "config": {
+        "url": "https://miittc8.cie.org.cn/api/mh/home/newsHomeList",
+        "mode": "json_api",
+        "itemsPath": "page.list",
+        "titlePaths": [
+          "newsTitle"
+        ],
+        "summaryPaths": [
+          "newsTitle"
+        ],
+        "summaryIsBody": true,
+        "urlTemplate": "https://miittc8.cie.org.cn/detail?id={id}&type=1",
+        "publishedAtPath": "pushTime",
+        "externalIdPath": "id",
+        "_aihot": {
+          "initialBackfillLimit": 8
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 240,
+      "tags": [
+        "政策与标准"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
+    },
+    {
+      "id": "json-github-leap-hand-api",
+      "name": "GitHub：LEAP Hand API 提交",
+      "kind": "json_list",
+      "config": {
+        "url": "https://api.github.com/repos/leap-hand/LEAP_Hand_API/commits?per_page=10",
+        "mode": "json_api",
+        "titlePaths": [
+          "commit.message"
+        ],
+        "summaryPaths": [
+          "commit.message"
+        ],
+        "summaryIsBody": true,
+        "urlTemplate": "{raw:html_url}",
+        "publishedAtPath": "commit.committer.date",
+        "externalIdPath": "sha",
+        "_aihot": {
+          "initialBackfillLimit": 5
+        }
+      },
+      "tier": "T1",
+      "owner_entity_id": null,
+      "participation_mode": "editorial",
+      "interval_minutes": 720,
+      "tags": [
+        "开源"
+      ],
+      "site_fulltext": false,
+      "syndicate_fulltext": false
     }
   ]
 }
