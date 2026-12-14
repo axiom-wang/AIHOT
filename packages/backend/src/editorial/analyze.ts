@@ -52,12 +52,12 @@ export const ANALYZE_PROMPT_VERSION = Object.values(PROMPT_VERSIONS).join("+");
 
 // Scoring
 
-/** Independent score calls per article; their sum decides, their mean (floored) is shown. */
-export const SCORE_CALLS = 2;
+/** Score calls per article; their sum decides, their mean (floored) is shown. */
+export const SCORE_CALLS = 1;
 
 /**
  * The threshold on the mean score for a source (industry/selection.ts): its tier's, raised to its
- * class's floor; a class never lowers it. Selected when score1 + score2 >= 2 × threshold. Tiers
+ * class's floor; a class never lowers it. Selected when the scores add up to SCORE_CALLS × threshold. Tiers
  * without a threshold are not scored for 精选.
  */
 export function selectionThreshold(source: { tier: string; selectionClass?: string | null }): number | null {
@@ -281,7 +281,7 @@ async function runScores(
   const values: number[] = [];
   const receiptIds: number[] = [];
   let reused = true;
-  // One after the other: the second call reuses the provider's cached prompt.
+  // One after the other: a later call reuses the provider's cached prompt.
   for (let i = 0; i < SCORE_CALLS; i++) {
     checkAnalysisRunning();
     try {
@@ -458,19 +458,19 @@ export function awaitsMaterial(a: AnalyzeInputArticle): boolean {
   return missingEvidence(a) && !originalPostCopy(a.xPost, a.url);
 }
 
-/** The two scores' sum; null when the scoring was refused or is incomplete. */
+/** The scores' sum; null when the scoring was refused or is incomplete. */
 function scoreSum(scores: AnalysisRun["scores"]): number | null {
   return scores && !scores.refused && scores.values.length === SCORE_CALLS ? scores.values.reduce((total, v) => total + v, 0) : null;
 }
 
-/** The score shown: the two scores' mean, floored (it never decides a half point on its own). */
+/** The score shown: the scores' mean, floored (it never decides a half point on its own). */
 export function shownScore(scores: AnalysisRun["scores"]): number | null {
   const sum = scoreSum(scores);
   return sum === null ? null : Math.floor(sum / SCORE_CALLS);
 }
 
 /**
- * The selection rule on the scores: they add up to twice the source's threshold (or `threshold`,
+ * The selection rule on the scores: they add up to SCORE_CALLS × the source's threshold (or `threshold`,
  * when an evaluation sweeps it). The item must also pass relevance (normalizeAnalysis).
  */
 export function scoresSelect(scores: AnalysisRun["scores"], threshold = scores?.threshold ?? null): boolean {

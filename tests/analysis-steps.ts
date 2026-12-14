@@ -20,5 +20,5 @@ export function analysisStep(body: string): AnalysisStep {
   return step;
 }
 
-/** Both score calls at the T1 threshold: material from a T1 source is selected, with this mean score. */
+/** A score at the T1 threshold: material from a T1 source is selected, with this score. */
 export const SELECTING_SCORE = selectionThreshold({ tier: "T1" })!;

@@ -1,5 +1,5 @@
 import { pollFor } from "./poll.ts";
-// The judging and writing steps (editorial/analyze.ts): the prefilter decides relevance, two scores
+// The judging and writing steps (editorial/analyze.ts): the prefilter decides relevance, the score
 // against the source's threshold (its tier's, raised by its class) decide 精选, selected and near-selected items are written by the content
 // understanding and the rest by the title/summary translation, a structure step gives the category,
 // subjects and fact. Material with only a feed summary has its page fetched first.
@@ -30,17 +30,17 @@ interface Req { step: AnalysisStep; marker: string; user: string }
 const requests: Req[] = [];
 const MARKERS = ["CLEAR", "RESCUE", "LOW", "OFFTOPIC", "BARE", "VAGUE", "THIN", "SENSITIVE", "推文", "WORDY", "REFUSAL", "RENUMBER", "UNMENDED", "ECOSYS", "BAD_STRUCT"];
 // The scores sit a few points around the pack's T1 threshold and understand floor, so each case means
-// the same after a site recalibrates them: selected when the two add up to 2 × T1, written like a
-// selected item when they add up to more than 2 × FLOOR, translated otherwise.
+// the same after a site recalibrates them: selected at T1, written like a
+// selected item above FLOOR, translated otherwise.
 const T1 = selectionThreshold({ tier: "T1" })!;
 const T2 = selectionThreshold({ tier: "T2" })!;
 const FLOOR = UNDERSTAND_FLOOR;
 // A pack class whose floor lies between the official and the media threshold: it raises the first, not the second.
 const [CLASS, CLASS_FLOOR] = Object.entries(SELECTION.classes).map(([key, c]) => [key, c.threshold] as const).find(([, t]) => t > T1 && t < T2) ?? [undefined, NaN];
 const scoreAnswers: Record<string, number[]> = {
-  CLEAR: [T1 + 3, T1 - 1], RESCUE: [FLOOR + 1, FLOOR], LOW: [FLOOR, FLOOR - 1], THIN: [T1, T1], SENSITIVE: [T1, T1], 推文: [FLOOR, FLOOR],
-  BARE: [FLOOR - 2, FLOOR - 4], VAGUE: [T1, T1 + 2], WORDY: [T1, T1], REFUSAL: [T1, T1], RENUMBER: [T1, T1], UNMENDED: [T1, T1],
-  ECOSYS: [CLASS_FLOOR, CLASS_FLOOR - 1],
+  CLEAR: [T1 + 1], RESCUE: [FLOOR + 1], LOW: [FLOOR], THIN: [T1], SENSITIVE: [T1], 推文: [FLOOR],
+  BARE: [FLOOR - 3], VAGUE: [T1 + 1], WORDY: [T1], REFUSAL: [T1], RENUMBER: [T1], UNMENDED: [T1],
+  ECOSYS: [CLASS_FLOOR - 1],
 };
 
 const WORDY = ["WORDY", "REFUSAL", "RENUMBER", "UNMENDED"];
@@ -111,14 +111,14 @@ const row = async (id: string) =>
   (await sql<{ selected: boolean; relevance: string; score: string | null; title_zh: string; reason_zh: string | null; category: string | null; tags: string[]; subjects: string[]; receipt_ids: string[]; output: Record<string, any> }[]>`
     SELECT selected, relevance, score, title_zh, reason_zh, category, tags, subjects, receipt_ids, output FROM analyses WHERE article_id = ${id} ORDER BY id DESC LIMIT 1`)[0]!;
 
-test("a selected item: prefilter, two scores, the content understanding and the structure", async () => {
+test("a selected item: prefilter, the score, the content understanding and the structure", async () => {
   assert.ok(FLOOR >= 4 && FLOOR < T1 && T1 <= 97, "the cases need the understand floor below the T1 threshold, and a few points either side");
   const id = await article("CLEAR");
   const res = await analyzeArticle(id);
-  assert.deepEqual([res!.output!.selected, res!.output!.score], [true, T1 + 1], `${T1 + 3} + ${T1 - 1} >= 2 × ${T1}; the mean is shown`);
-  assert.deepEqual(calls("CLEAR").sort(), ["prefilter", "score", "score", "structure", "understand"]);
+  assert.deepEqual([res!.output!.selected, res!.output!.score], [true, T1 + 1], `${T1 + 1} >= ${T1}; the score is shown`);
+  assert.deepEqual(calls("CLEAR").sort(), ["prefilter", "score", "structure", "understand"]);
   const r = await row(id);
-  assert.deepEqual([r.title_zh, r.reason_zh, r.category, r.receipt_ids.length], ["理解标题 CLEAR", "理由 CLEAR", "competitor", 5]);
+  assert.deepEqual([r.title_zh, r.reason_zh, r.category, r.receipt_ids.length], ["理解标题 CLEAR", "理由 CLEAR", "competitor", 4]);
   // Failure case: the writer's independent labels contradict the structural category.
   assert.deepEqual(r.tags, ["产品发布", "触觉感知", "Sharpa"], "category and tags come from the same structural judgement, plus the verified subject tag");
   assert.deepEqual(r.subjects, ["sharpa"]);
@@ -199,11 +199,11 @@ test("structure retains grounded conditions, rejects invented or unseen quotes, 
 
 test("a near-selected item is written like a selected one; below the floor it is translated", async () => {
   const near = await analyzeArticle(await article("RESCUE"));
-  assert.deepEqual([near!.output!.selected, near!.output!.reasonZh], [false, "理由 RESCUE"], `${FLOOR + 1} + ${FLOOR} > 2 × ${FLOOR}`);
+  assert.deepEqual([near!.output!.selected, near!.output!.reasonZh], [false, "理由 RESCUE"], `${FLOOR + 1} > ${FLOOR}`);
   const lowId = await article("LOW");
   const low = await analyzeArticle(lowId);
   assert.deepEqual([low!.output!.selected, low!.output!.titleZh, low!.output!.reasonZh], [false, "翻译标题 LOW", null]);
-  assert.deepEqual(calls("LOW").sort(), ["prefilter", "score", "score", "structure", "summarize"]);
+  assert.deepEqual(calls("LOW").sort(), ["prefilter", "score", "structure", "summarize"]);
   assert.deepEqual((await row(lowId)).tags, ["产品发布", "触觉感知", "Sharpa"], "structure tags");
 });
 
@@ -300,7 +300,7 @@ test("after the admin gives a source a class, analysing again holds the paid sco
 });
 
 test("analysing the same revision again reuses every paid answer", async () => {
-  scoreAnswers.CLEAR = [T1 + 2, T1];
+  scoreAnswers.CLEAR = [T1 + 1];
   const id = await article("CLEAR", { url: `https://example.com/CLEAR-again-${T}`, title: `CLEAR model release again ${T}` });
   const first = await analyzeArticle(id);
   assert.equal(first!.reused, false);
@@ -398,14 +398,14 @@ test("SIGTERM during the final paid writing call still commits the complete anal
   await Promise.race([Promise.all([running.ready, active.writingAsked!.promise]), running.done.then(() => assert.fail("worker exited before writing"))]);
   running.child.kill("SIGTERM"); await running.stopping;
   active.writingAnswer!.open(); await running.done;
-  assert.deepEqual(active.calls.slice().sort(), ["prefilter", "score", "score", "structure", "understand"]);
+  assert.deepEqual(active.calls.slice().sort(), ["prefilter", "score", "structure", "understand"]);
   assert.equal((await sql`SELECT state FROM pgboss.job WHERE id=${jobId}`)[0]!.state, "completed");
   assert.equal((await sql`SELECT processing_state FROM articles WHERE id=${articleId}`)[0]!.processing_state, "analyzed");
   const [analysis] = await sql`SELECT selected,score,receipt_ids FROM analyses WHERE article_id=${articleId}`;
-  assert.equal(analysis!.selected, true); assert.equal(analysis!.score, SELECTING_SCORE); assert.equal(analysis!.receipt_ids.length, 5);
+  assert.equal(analysis!.selected, true); assert.equal(analysis!.score, SELECTING_SCORE); assert.equal(analysis!.receipt_ids.length, 4);
   assert.deepEqual({ ...(await sql`SELECT selected, selection_candidate FROM publications WHERE article_id=${articleId}`)[0] },
     { selected: false, selection_candidate: true }, "saved analysis nominates a candidate while news identity is pending");
-  assert.equal((await sql`SELECT 1 FROM receipts WHERE subject=${`article:${articleId}@1`} AND status='completed'`).length, 5);
+  assert.equal((await sql`SELECT 1 FROM receipts WHERE subject=${`article:${articleId}@1`} AND status='completed'`).length, 4);
 });
 
 for (const failScore of [false, true]) test(`SIGTERM during ${failScore ? "failed" : "successful"} first score drains slower structure and leaves a retryable job`, async () => {
@@ -427,7 +427,7 @@ for (const failScore of [false, true]) test(`SIGTERM during ${failScore ? "faile
   await pollFor(async () => !!(await sql`SELECT 1 FROM receipts WHERE subject=${`article:${articleId}@1`} AND purpose='score_article' AND status IN ('received','failed')`)[0], "score receipt", 12_000);
   assert.equal(first.child.exitCode, null, "the process stays alive while structure owns a paid response");
   assert.equal((await sql`SELECT state FROM pgboss.job WHERE id=${jobId}`)[0]!.state, "active");
-  assert.deepEqual(active.calls.filter(s => s !== "prefilter").sort(), ["score", "structure"], "no second score or writing starts during shutdown");
+  assert.deepEqual(active.calls.filter(s => s !== "prefilter").sort(), ["score", "structure"], "no writing starts during shutdown");
   active.structureAnswer.open(); await first.done;
   const [article] = await sql`SELECT processing_state,processing_attempts,processing_error FROM articles WHERE id=${articleId}`;
   assert.deepEqual({ ...article }, { processing_state: "new", processing_attempts: 2, processing_error: "prior temporary failure" });
@@ -441,10 +441,10 @@ for (const failScore of [false, true]) test(`SIGTERM during ${failScore ? "faile
   restarted.child.kill("SIGTERM"); await restarted.done;
   assert.equal(active.calls.filter(s => s === "prefilter").length, 1);
   assert.equal(active.calls.filter(s => s === "structure").length, 1, "the slow structure answer was saved and reused");
-  assert.equal(active.calls.filter(s => s === "score").length, failScore ? 3 : 2, "two ordered successful scores, only a rejected request repeats");
+  assert.equal(active.calls.filter(s => s === "score").length, failScore ? 2 : 1, "one successful score, only a rejected request repeats");
   assert.equal(active.calls.filter(s => s === "understand").length, 1);
   const [result] = await sql`SELECT selected,score,receipt_ids FROM analyses WHERE article_id=${articleId}`;
-  assert.equal(result!.selected, true); assert.equal(result!.score, SELECTING_SCORE); assert.equal(result!.receipt_ids.length, 5);
+  assert.equal(result!.selected, true); assert.equal(result!.score, SELECTING_SCORE); assert.equal(result!.receipt_ids.length, 4);
   assert.equal((await sql`SELECT processing_attempts FROM articles WHERE id=${articleId}`)[0]!.processing_attempts, 0);
 });
 
@@ -480,13 +480,13 @@ test("title-only articles wait for evidence without a model call (no prefilter l
   assert.equal(isPoolEligible({ participationMode: "editorial", relevance: out.relevance, title: out.titleZh, summary: out.summaryZh }), false);
 });
 
-test("real body, feed excerpt and quoted text still receive both scores and writing", async (t) => {
+test("real body, feed excerpt and quoted text still receive the score and writing", async (t) => {
   for (const changes of [{ bodyText: "来源确认模型发布。" }, { excerpt: "来源确认模型发布。" },
     { xPost: { text: "支持", quoted: { text: "来源确认模型发布。" } } }]) await t.test(JSON.stringify(changes), async () => {
     const beforeLen = requests.length;
     const out = normalizeAnalysis(await runFresh(missingArticle(changes)));
     const seen = requests.slice(beforeLen).map((r) => r.step);
-    assert.equal(seen.filter((step) => step === "score").length, 2);
+    assert.equal(seen.filter((step) => step === "score").length, 1);
     assert.ok(seen.includes("understand"));
     assert.equal(out.relevance, "pass");
     assert.equal(out.selected, true);
@@ -499,7 +499,7 @@ test("an empty or link-only original post keeps scoring and verbatim publication
     const run = await runFresh(missingArticle({ xPost: { text, media: [] } }));
     const out = normalizeAnalysis(run);
     const seen = requests.slice(beforeLen).map((r) => r.step);
-    assert.equal(seen.filter((step) => step === "score").length, 2);
+    assert.equal(seen.filter((step) => step === "score").length, 1);
     assert.equal(seen.filter((step) => step === "understand" || step === "summarize").length, 0);
     assert.equal(run.writing?.kind, "verbatim");
     assert.equal(out.relevance, "pass");
@@ -513,7 +513,7 @@ test("a later material revision can be scored after the title-only revision wait
   assert.equal(normalizeAnalysis(await runFresh(input)).relevance, "unknown");
   const beforeLen = requests.length;
   const out = normalizeAnalysis(await runFresh({ ...input, revision: 2, bodyStatus: "ok", bodyText: "来源确认模型发布。" }));
-  assert.equal(requests.slice(beforeLen).filter((r) => r.step === "score").length, 2);
+  assert.equal(requests.slice(beforeLen).filter((r) => r.step === "score").length, 1);
   assert.equal(out.relevance, "pass");
   assert.equal(out.selected, true);
 });
