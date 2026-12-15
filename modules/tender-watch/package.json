@@ -1,0 +1,12 @@
+{
+  "name": "@aihot/tender-watch",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./server": "./server.ts"
+  },
+  "dependencies": {
+    "@aihot/backend": "*",
+    "cheerio": "1.2.0"
+  }
+}

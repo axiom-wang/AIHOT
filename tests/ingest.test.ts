@@ -40,3 +40,14 @@ test("an externally reported calendar day stays date-only through storage", asyn
   assert.equal(row!.publication_time, "2026-10-13");
   assert.equal(row!.published_at_claim.toISOString(), "2026-10-13T00:00:00.000Z");
 });
+
+test("a reported body is the article's text: its page is not waited for", async () => {
+  const sourceId = `test-body-ingest-${tag()}`;
+  await ingestItems({ sourceId, items: [
+    { title: "With text", url: `https://example.org/${sourceId}/1`, body: "  采购需求：灵巧手 2 套  " },
+    { title: "Title only", url: `https://example.org/${sourceId}/2`, body: "   " },
+  ] });
+  const rows = await sql<{ title: string; body_text: string | null; body_status: string }[]>`
+    SELECT title, body_text, body_status FROM articles WHERE source_id = ${sourceId} ORDER BY title`;
+  assert.deepEqual(rows.map((r) => [r.title, r.body_text, r.body_status]), [["Title only", null, "pending"], ["With text", "采购需求：灵巧手 2 套", "ok"]]);
+});

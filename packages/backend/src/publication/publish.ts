@@ -279,7 +279,12 @@ export async function publishArticleTx(tx: Tx, articleId: string, options: Publi
   // Waiting candidates are readable in the pool, with no selected seat, sync entry or push.
   // Completion stamps the actual release after lock waits, including across report cutoffs.
   const selectedReadyAt = previous?.selected_ready_at ?? (selectionCandidate ? options.releasedAt ?? now : null);
-  const visibleAfter = selected ? (previous?.selected && previous.visible_after ? previous.visible_after : options.releasedAt ?? now) : null;
+  // Material caught up after a collection stop (news dated by its source time, before it was found:
+  // decideTimeline's unwatchedSince) is released at its own time, so the issue of the day it came out carries it.
+  const caughtUp = !article.backfill && article.published_at !== null && article.timeline_at < article.discovered_at;
+  const visibleAfter = selected
+    ? (previous?.selected && previous.visible_after ? previous.visible_after : options.releasedAt ?? (caughtUp ? article.timeline_at : now))
+    : null;
 
   const indexable = isIndexable({
     visibility, sourceMode: source.participation_mode, hasSummary: !!summary, selected, seoIndexedAt: previous?.seo_indexed_at ?? null, seoExcludedAt: previous?.seo_excluded_at ?? null,

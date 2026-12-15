@@ -169,3 +169,33 @@ test("free T1 editorial HTTP sources default to and adapt to 10-minute intervals
   assert.equal(rows[freeT1.source.id], 10, "adaptIntervals tightens quiet free T1 editorial HTTP sources to 10 minutes");
   assert.equal(rows[paidT1.source.id], 60, "active paid Jina listings never drop below the 60-minute floor");
 });
+
+test("a source pinned to a fixed interval keeps it through the daily adaptation; an edit pins it at once", async () => {
+  const pinned = await createSource({
+    id: `t1-pinned-${T}`, name: `T1 pinned ${T}`, kind: "rss", tier: "T1", participation_mode: "editorial",
+    config: { feedUrl: `https://example.com/t1-pinned-${T}.xml`, _aihot: { fixedIntervalMinutes: 360 } },
+  }, "test");
+  assert.ok(pinned.created);
+  assert.equal(pinned.source.interval_minutes, 360, "created at its fixed interval, not the 10-minute official pace");
+
+  const later = await createSource({
+    id: `t1-later-${T}`, name: `T1 later ${T}`, kind: "rss", tier: "T1", participation_mode: "editorial",
+    config: { feedUrl: `https://example.com/t1-later-${T}.xml` },
+  }, "test");
+  assert.ok(later.created);
+  const edited = await updateSource(later.source.id, {
+    patch: { config: { ...later.source.config, _aihot: { fixedIntervalMinutes: 360 } } },
+    version: new Date(later.source.updated_at as unknown as string).toISOString(),
+  }, "test");
+  assert.equal(edited!.interval_minutes, 360, "pinning takes effect without waiting for the daily adaptation");
+
+  await adaptIntervals();
+  const rows = Object.fromEntries((await sql<{ id: string; interval_minutes: number }[]>`
+    SELECT id, interval_minutes FROM sources WHERE id IN (${pinned.source.id}, ${later.source.id})`).map((r) => [r.id, r.interval_minutes]));
+  assert.deepEqual(rows, { [pinned.source.id]: 360, [later.source.id]: 360 });
+
+  await assert.rejects(createSource({
+    id: `t1-bad-pin-${T}`, name: `T1 bad pin ${T}`, kind: "rss", tier: "T1",
+    config: { feedUrl: `https://example.com/t1-bad-pin-${T}.xml`, _aihot: { fixedIntervalMinutes: 0 } },
+  }, "test"), /_aihot\.fixedIntervalMinutes/);
+});

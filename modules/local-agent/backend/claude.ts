@@ -20,10 +20,11 @@ export class RequestError extends Error {
   }
 }
 
+// A process argument cannot carry NUL, and the system prompt travels as one; scraped pages sometimes hold it.
 function textOf(content: string | Part[]): string {
-  if (typeof content === "string") return content;
+  if (typeof content === "string") return content.replaceAll("\0", "");
   if (content.some(p => p.type !== "text")) throw new RequestError("only text content is supported (set LLM_VISION=false)", 400);
-  return content.map(p => p.text ?? "").join("\n");
+  return content.map(p => p.text ?? "").join("\n").replaceAll("\0", "");
 }
 
 /** The CLI's arguments and stdin for one chat request. The prompts travel as arguments and stdin, never as files. */

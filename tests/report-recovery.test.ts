@@ -101,6 +101,32 @@ test("empty older gaps cannot starve a later daily, weekly or monthly, and failu
   }
 });
 
+test("material caught up after a collection stop refreshes its day's daily and then its week, once", async () => {
+  await dailies("2024-02-05", "2024-02-12", ["2024-02-05"]);
+  await item("2024-02-10");
+  await composeDaily("2024-02-10", "setup");
+  await composeWeekly("2024-W06");
+  await sql`UPDATE reports SET generated_at = ${editionAt("daily", "2024-02-10")} WHERE kind = 'daily' AND key = '2024-02-10'`;
+  await sql`UPDATE reports SET generated_at = ${editionAt("weekly", "2024-02-12")} WHERE kind = 'weekly'`;
+  // Published on the 10th, found when collection resumed on the 12th.
+  const id = `caught-up-${tag()}`;
+  const published = editionAt("daily", "2024-02-10", -6 * 3600);
+  const found = editionAt("daily", "2024-02-12", -2 * 3600);
+  await sql`INSERT INTO articles (id, source_id, identity_key, url, title, published_at, discovered_at, timeline_at)
+    VALUES (${id}, ${SOURCE}, ${id}, 'https://example.com/caught-up', ${id}, ${published}, ${found}, ${published})`;
+  await sql`INSERT INTO publications (article_id, title, source_id, channel, url, published_at, discovered_at, timeline_at, sort_at, eligible, selected, visible_after, visibility, score, updated_at)
+    VALUES (${id}, ${id}, ${SOURCE}, 'news', 'https://example.com/caught-up', ${published}, ${found}, ${published}, ${published}, true, true, ${published}, 'public', 95, ${found})`;
+  const now = editionAt("daily", "2024-02-12", 3600);
+  const before = await report("daily", "2024-02-10");
+
+  assert.deepEqual(await composeDueReports(now), { generated: ["daily:2024-02-10"], failed: [] });
+  const refreshed = await report("daily", "2024-02-10");
+  assert.equal(refreshed!.revision, before!.revision + 1);
+  assert.ok(JSON.stringify(refreshed!.content).includes(id), "the daily of the day it came out carries it");
+  assert.deepEqual(await composeDueReports(now), { generated: ["weekly:2024-W06"], failed: [] });
+  assert.deepEqual(await composeDueReports(now), { generated: [], failed: [] });
+});
+
 test("a week or month that ended before the first daily is not due, so a site started mid-month runs clean", async () => {
   // The site's first daily is Monday 2024-02-05: the weeks and the month 2024-01 before it have no daily to sum up.
   const first = await item("2024-02-05");

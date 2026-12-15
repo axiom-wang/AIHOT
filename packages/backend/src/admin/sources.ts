@@ -16,7 +16,7 @@ import { JINA_PREFIX, stripJinaPrefix } from "../providers/jina.ts";
 import { fetchJsonList } from "../sources/json-list.ts";
 import { fetchRss } from "../sources/rss.ts";
 import { assertSupportedConfig, UnsupportedConfig } from "../sources/config-keys.ts";
-import { applyUsePace, enrichDetails, listingEntries, PAID_LISTING_FLOOR, storedDetails } from "../sources/collect.ts";
+import { applyUsePace, enrichDetails, fixedInterval, listingEntries, PAID_LISTING_FLOOR, storedDetails } from "../sources/collect.ts";
 import { filterPublicationWindow } from "../sources/filters.ts";
 import { FetchError, type Candidate, type SourceRow } from "../sources/types.ts";
 import { fetchWebList } from "../sources/web-list.ts";
@@ -180,6 +180,9 @@ async function saveSource(id: string, patch: z.infer<typeof EDITABLE>, input: { 
       if (dup) throw new Conflict(`与已有信源重复：${dup.name}（${dup.id}）`);
     }
     const nextConfig = (patch.config ?? before.config) as Record<string, unknown>;
+    // Pinning an interval takes effect now, not at the next daily adaptation.
+    const pinned = patch.config ? fixedInterval(nextConfig) : null;
+    if (pinned && patch.interval_minutes === undefined) patch.interval_minutes = pinned;
     if (String(nextConfig?.url ?? "").startsWith(JINA_PREFIX)) {
       const currentFloor = patch.interval_minutes ?? Number(before.interval_minutes);
       if (currentFloor < PAID_LISTING_FLOOR) patch.interval_minutes = PAID_LISTING_FLOOR;
@@ -280,7 +283,7 @@ export async function createSource(input: unknown, actor: string): Promise<Befor
   const firstPartyFast = parsed.tier === "T1" && parsed.participation_mode === "editorial"
     && parsed.kind !== "x_search" && parsed.kind !== "mp_account" && parsed.kind !== "external"
     && !paidListing;
-  const rawInterval = parsed.interval_minutes ?? (paidListing ? PAID_LISTING_FLOOR : firstPartyFast ? 10 : 30);
+  const rawInterval = parsed.interval_minutes ?? fixedInterval(parsed.config) ?? (paidListing ? PAID_LISTING_FLOOR : firstPartyFast ? 10 : 30);
   const s = { ...parsed, interval_minutes: paidListing ? Math.max(PAID_LISTING_FLOOR, rawInterval) : rawInterval };
   assertSupportedConfig(s.kind, s.config);
   const result = await sql.begin(async (tx) => {

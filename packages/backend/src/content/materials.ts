@@ -55,6 +55,8 @@ export interface MaterialInput {
   discoveredAt?: Date;
   /** Explicit backfill: first import of a new source, or a report flagged as backfill. */
   backfill?: string | null;
+  /** A collection resuming after a stop (unwatchedSince): the source's last successful check before it. */
+  unwatchedSince?: Date | null;
   /** Keep an existing id when importing history. */
   id?: string;
 }
@@ -80,6 +82,23 @@ export const FUTURE_TOLERANCE_MS = 3600 * 1000;
 // A scheduled post can be listed up to a day before the time its page states (fillScheduledPublications).
 export const SCHEDULED_AHEAD_MS = 24 * 3600 * 1000;
 
+/**
+ * A source left unchecked this long, and for more than two of its intervals, was stopped (the machine
+ * off, the worker down, the source failing), not just between checks.
+ */
+export const CATCH_UP_GAP_MS = 6 * 3600 * 1000;
+
+/**
+ * The source's last successful check (`lastOk`, as its cursor records it) when the check now running
+ * comes after a stop (CATCH_UP_GAP_MS): what it published since then is dated by its source time
+ * (decideTimeline), so a weekend the collector missed is still read under its own days. Null otherwise.
+ */
+export function unwatchedSince(lastOk: unknown, intervalMinutes: number, now = Date.now()): Date | null {
+  const last = typeof lastOk === "string" ? Date.parse(lastOk) : NaN;
+  if (!Number.isFinite(last)) return null;
+  return now - last > Math.max(CATCH_UP_GAP_MS, 2 * intervalMinutes * 60_000) ? new Date(last) : null;
+}
+
 export interface TimelineDecision {
   publishedAt: Date | null;
   timelineAt: Date;
@@ -90,10 +109,17 @@ export interface TimelineDecision {
 const UNKNOWN_TIME = "unknown-publication-time";
 const STALE = "stale-on-discovery";
 
-/** The one timeline rule shared by every entrance. */
-export function decideTimeline(claimed: Date | null | undefined, discoveredAt: Date, explicitBackfill?: string | null, aheadMs = FUTURE_TOLERANCE_MS): TimelineDecision {
+/**
+ * The one timeline rule shared by every entrance. Material published while its source went unwatched
+ * (`unwatchedSince`: collection resuming after a stop) is late through no fault of its own: it is news
+ * dated by its source time, on the day it came out, not on the day collection resumed.
+ */
+export function decideTimeline(claimed: Date | null | undefined, discoveredAt: Date, explicitBackfill?: string | null, aheadMs = FUTURE_TOLERANCE_MS, unwatchedSince?: Date | null): TimelineDecision {
   let publishedAt: Date | null = claimed && Number.isFinite(claimed.getTime()) ? claimed : null;
   if (publishedAt && publishedAt.getTime() > discoveredAt.getTime() + aheadMs) publishedAt = null;
+  if (!explicitBackfill && publishedAt && unwatchedSince && publishedAt >= unwatchedSince && publishedAt < discoveredAt) {
+    return { publishedAt, timelineAt: publishedAt, backfill: false, backfillReason: null };
+  }
   let backfillReason: string | null = null;
   if (explicitBackfill) backfillReason = explicitBackfill;
   else if (!publishedAt) backfillReason = UNKNOWN_TIME;
@@ -286,7 +312,7 @@ async function upsertIn(db: Db, m: MaterialInput): Promise<MaterialResult> {
   const discoveredAt = m.discoveredAt ?? new Date();
   const title = collapseWhitespace(m.title).slice(0, 1000) || m.url;
 
-  const t = decideTimeline(m.publishedAt, discoveredAt, m.backfill);
+  const t = decideTimeline(m.publishedAt, discoveredAt, m.backfill, FUTURE_TOLERANCE_MS, m.unwatchedSince);
   // Most listing entries are already stored. Lock and reuse those rows without attempting an
   // insert of their body and raw payload on every collection. The unique key still arbitrates
   // concurrent first discoveries; after losing that insert, read and lock its winner.

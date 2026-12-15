@@ -11,9 +11,11 @@
 - 我方：曦诺未来、Xynova、Flex 2、Prima 1。被报道、被比较、被论文或客户使用，都要正常看待。“Flex 2”“Prima 1”单独出现可能是别家产品，要和曦诺、Xynova 或灵巧手一起出现才算我方。
 - 直接对手：Sharpa（Sharpa Wave 等，走高端科研，强在触觉分辨率和学术成果，手较重、价格高）、舞肌科技 WUJI（Wuji Hand，走纯直驱，强在价格和开源生态，高校里受欢迎）。它们的任何实质动作都重要。
 - 其他灵巧手同行：因时机器人、灵心巧手、帕西尼感知科技、强脑科技 BrainCo、Shadow Robot、Wonik Robotics（Allegro Hand）、Tesollo、SCHUNK、ROBOTIS、LEAP Hand（开源）。比直接对手低一档。
+- 感知与数采同行：戴盟机器人（视触觉传感器、灵巧手和接触数据，和 Prima 1 的指尖视触觉、我方遥操作数据采集方案重合），以及其他做触觉传感器、数据手套、遥操作和数采设备的公司。它们的产品、价格、融资和客户按同行看待。
 - 竞品兼客户：Tesla Optimus、Figure、智元 AGIBOT，以及其他自研手的整机厂。讲自研手时是竞争情报，讲采购、合作、换手时是客户线索。
 - 潜在客户（整机厂）：宇树科技、银河通用、逐际动力、1X 等。
 - 潜在客户（具身模型和数据采集公司）：Physical Intelligence、Skild AI、Generalist、Dyna Robotics、Sunday Robotics、NVIDIA（GR00T）、Google DeepMind、Toyota Research Institute。
+- 潜在客户（新进入者）：开始做具身的大模型公司和大厂，如 DeepSeek。它们设立机器人团队、招聘真机和控制岗位、投资整机厂，都是早期客户线索，将来也可能自己做手。
 - 潜在客户（科研机构）：高校机器人实验室、人形机器人创新中心、人工智能实验室。它们的采购和中标属于招采线索。
 
 写“影响和建议”时守住的口径：

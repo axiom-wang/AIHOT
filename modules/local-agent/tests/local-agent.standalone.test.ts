@@ -15,6 +15,15 @@ test("system messages become the CLI's system prompt, the rest goes in on stdin;
   assert.equal(args[args.indexOf("--tools") + 1], "");
 });
 
+test("NUL characters from scraped text are dropped, since process arguments cannot carry them", () => {
+  const { args, stdin } = cliCall({
+    model: "m",
+    messages: [{ role: "system", content: "规则\0正文" }, { role: "user", content: [{ type: "text", text: "a\0b" }] }],
+  }, "medium");
+  assert.equal(args[args.indexOf("--system-prompt") + 1], "规则正文");
+  assert.equal(stdin, "ab");
+});
+
 test("images are refused rather than silently dropped", () => {
   assert.throws(
     () => cliCall({ model: "m", messages: [{ role: "user", content: [{ type: "image_url" }] }] }, "medium"),

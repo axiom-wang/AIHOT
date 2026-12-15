@@ -669,6 +669,31 @@ test("the first import keeps its count and age limits; later runs take what was 
   assert.equal(listing.requests[1]!.etag, undefined);
 });
 
+test("after a collection stop, what was published meanwhile is news on its own day; what came out before it stays stale", async () => {
+  const hours = (h: number) => new Date(Date.now() - h * 3600000).toISOString();
+  const rows = items("catch-up", 3);
+  rows[0]!.date = hours(10);
+  rows[1]!.date = hours(60); // past the stale window, but published while nobody looked
+  rows[2]!.date = hours(80); // out before the last check: the source simply listed it late
+  const { id } = await tailSource("catch-up", "rss", rows);
+  await sql`UPDATE sources SET interval_minutes = 30, cursor = ${sql.json({ initializedAt: hours(200), lastOkAt: hours(70) })} WHERE id = ${id}`;
+  assert.equal((await collectSource(id)).created, 3);
+  const saved = await sql`SELECT url, backfill, backfill_reason, timeline_at, published_at, discovered_at FROM articles WHERE source_id = ${id}`;
+  const at = (i: number) => saved.find((a) => a.url === rows[i]!.url)!;
+  for (const i of [0, 1]) {
+    assert.deepEqual([at(i).backfill, at(i).backfill_reason], [false, null]);
+    assert.equal(at(i).timeline_at.getTime(), at(i).published_at.getTime(), "dated by its source time, not by the day collection resumed");
+  }
+  assert.deepEqual([at(2).backfill, at(2).backfill_reason], [true, "stale-on-discovery"]);
+
+  // Between ordinary checks nothing changes: news is dated by its discovery.
+  listings.get(`/listing/${id}`)!.items = [{ ...items("catch-up-next", 1)[0]!, date: hours(0.5) }];
+  listings.get(`/listing/${id}`)!.version += 1;
+  assert.equal((await collectSource(id)).created, 1);
+  const [next] = await sql`SELECT timeline_at, discovered_at FROM articles WHERE source_id = ${id} AND url LIKE ${`%catch-up-next%`}`;
+  assert.equal(next!.timeline_at.getTime(), next!.discovered_at.getTime());
+});
+
 // A corrected listing can reveal that an existing undated item is old. The archive admission rule
 // must still reject a never-seen old item, while allowing metadata repair of the existing identity.
 test("a listing repairs an existing old article without admitting a new old archive item", async () => {

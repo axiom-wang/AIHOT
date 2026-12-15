@@ -1,7 +1,7 @@
 // Collection run for one source: fetch listing → filter → store material → enqueue processing.
 // A failed fetch never advances the success cursor; the source's health reflects consecutive failures.
 import { sql, type Db } from "../db.ts";
-import { fillScheduledPublications, FUTURE_TOLERANCE_MS, resolveMaterialIdentity, reuseExternalMaterialIdentities, STALE_ON_DISCOVERY_MS, upsertMaterial } from "../content/materials.ts";
+import { fillScheduledPublications, FUTURE_TOLERANCE_MS, resolveMaterialIdentity, reuseExternalMaterialIdentities, STALE_ON_DISCOVERY_MS, unwatchedSince, upsertMaterial } from "../content/materials.ts";
 import { PresentationMismatch } from "../content/presentation.ts";
 import { HttpStatusError } from "../lib/http-fetch.ts";
 import { identityKeyForUrl } from "../lib/url.ts";
@@ -269,11 +269,13 @@ async function storeCover(articleId: string, sourceId: string, created: boolean,
   if (cover) await sql`UPDATE articles SET cover = ${sql.json(cover as never)} WHERE id = ${articleId} AND cover IS NULL`;
 }
 
-async function store(sourceId: string, kind: string, candidates: CollectionCandidate[], backfill: string | null) {
+const catchUpSince = (source: Pick<SourceRow, "cursor" | "interval_minutes">) => unwatchedSince(source.cursor?.lastOkAt, source.interval_minutes);
+
+async function store(sourceId: string, kind: string, candidates: CollectionCandidate[], backfill: string | null, unwatchedSince: Date | null) {
   let created = 0;
   let revised = 0;
   for (const c of candidates) {
-    const material = { ...c, sourceId, via: "fetch" as const, backfill };
+    const material = { ...c, sourceId, via: "fetch" as const, backfill, unwatchedSince };
     let res;
     try { res = await upsertMaterial(material); }
     catch (error) {
@@ -439,7 +441,7 @@ export async function collectSource(sourceId: string, opts: { force?: boolean; x
     if (found) { nextCursor.detailDatedOut = datedOut; nextCursor.detailRetries = reads.retries; }
     if (!d || !Object.keys(nextCursor.detailDatedOut ?? {}).length) delete nextCursor.detailDatedOut;
     if (!d || !Object.keys(nextCursor.detailRetries ?? {}).length) delete nextCursor.detailRetries;
-    const stored = await store(sourceId, source.kind, candidates, firstImport ? "first-import" : null);
+    const stored = await store(sourceId, source.kind, candidates, firstImport ? "first-import" : null, catchUpSince(source));
     ({ created, revised } = stored);
     for (const id of await fillScheduledPublications(sourceId)) await queueProcessing(id);
 
@@ -513,7 +515,7 @@ export async function collectXShard(key: string, sourceIds: string[]): Promise<{
         : t.user.screen_name.toLowerCase() === shardHandle(m)?.toLowerCase();
     for (const m of members) {
       const mine = read.tweets.filter((t) => matchesAccount(m, t));
-      const stored = await store(m.id, m.kind, admitListing(mine.map(tweetToCandidate), m), null);
+      const stored = await store(m.id, m.kind, admitListing(mine.map(tweetToCandidate), m), null, catchUpSince(m));
       found += mine.length;
       created += stored.created;
       const newest = mine.reduce((a, t) => (BigInt(t.id_str) > BigInt(a) ? t.id_str : a), String(m.cursor!.lastTweetId));
@@ -529,7 +531,7 @@ export async function collectXShard(key: string, sourceIds: string[]): Promise<{
         FROM sources WHERE enabled AND ${sharded()}`;
       for (const account of accounts) {
         const mine = strays.filter((t) => matchesAccount(account, t));
-        if (mine.length) created += (await store(account.id, account.kind, admitListing(mine.map(tweetToCandidate), account), null)).created;
+        if (mine.length) created += (await store(account.id, account.kind, admitListing(mine.map(tweetToCandidate), account), null, catchUpSince(account))).created;
       }
     }
     // Only a fully stored search advances coverage. A failed write can replay every paid page;
@@ -610,9 +612,16 @@ const paidListing = sql`coalesce(config->>'url', '') LIKE ${JINA_URL_PATTERN}`;
 /** They are not looked at more than hourly: busy ones would outrun Jina's daily budget. */
 export const PAID_LISTING_FLOOR = 60;
 
+/** The interval a source is pinned to (config._aihot.fixedIntervalMinutes), or null when it follows its output. */
+export function fixedInterval(config: Record<string, any> | null | undefined): number | null {
+  const minutes = config?._aihot?.fixedIntervalMinutes;
+  return Number.isInteger(minutes) && minutes >= 1 && minutes <= 1440 ? minutes : null;
+}
+
 /**
  * Daily: adapt each source's interval to its recent output (active 15 min … quiet 120 min).
  * hot_signal sources are allowed to be slower; the source's other uses may ask for it sooner.
+ * A source pinned to a fixed interval keeps it (a use may still ask sooner, a paid listing still waits its hour).
  */
 export async function adaptIntervals(): Promise<{ updated: number }> {
   const rows = await sql<Array<Pick<SourceRow, "id" | "tier" | "participation_mode" | "uses" | "kind" | "config" | "cursor"> & { paid_listing: boolean; per_day: number }>>`
@@ -629,7 +638,8 @@ export async function adaptIntervals(): Promise<{ updated: number }> {
     const max = firstPartyFast ? 10 : r.participation_mode === "hot_signal" ? 180 : r.kind === "x_search" || r.paid_listing ? 120 : 60;
     const min = r.paid_listing ? PAID_LISTING_FLOOR : firstPartyFast ? 10 : 15;
     // X accounts read by shard follow the shard's pace, whatever their own volume.
-    const own = shardHandle(r) ? shardMinutes(r.participation_mode, r.uses) : perDay <= 0.15 ? max : Math.round(Math.min(max, Math.max(min, (24 * 60) / (perDay * 3))));
+    const own = fixedInterval(r.config) ?? (shardHandle(r) ? shardMinutes(r.participation_mode, r.uses)
+      : perDay <= 0.15 ? max : Math.round(Math.min(max, Math.max(min, (24 * 60) / (perDay * 3)))));
     // Another use may want the source sooner, never later, and a paid listing still waits its hour.
     const target = Math.max(r.paid_listing ? PAID_LISTING_FLOOR : 1, Math.min(own, usePace(r.uses)));
     const res = await sql`UPDATE sources SET interval_minutes = ${target} WHERE id = ${r.id} AND interval_minutes <> ${target}`;

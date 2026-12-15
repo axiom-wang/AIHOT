@@ -8,6 +8,7 @@ import { readPublicationDate } from "../sources/dates.ts";
 import { normalizeUrl } from "../lib/url.ts";
 
 export const MAX_ITEMS = 50;
+const MAX_BODY_CHARS = 100_000;
 
 export class IngestError extends Error {
   readonly status: number;
@@ -22,6 +23,8 @@ interface ItemIn {
   url?: unknown;
   publishedAt?: unknown;
   author?: unknown;
+  /** The item's full text, when the reporter already has it: its page is then not fetched. */
+  body?: unknown;
   raw?: { _aihot?: { backfill?: boolean; baseline?: boolean } } & Record<string, unknown>;
 }
 
@@ -51,6 +54,7 @@ export async function ingestItems(body: { sourceId?: unknown; sourceName?: unkno
     seen.add(url);
     const publication = readPublicationDate(typeof it.publishedAt === "string" ? it.publishedAt : null, "+00:00");
     const flags = it.raw?._aihot ?? {};
+    const bodyText = typeof it.body === "string" ? it.body.trim().slice(0, MAX_BODY_CHARS) : "";
     const res = await upsertMaterial({
       sourceId: source!.id,
       // Normalize only for deduplication. Ownership needs the reported origin (including www and
@@ -58,6 +62,7 @@ export async function ingestItems(body: { sourceId?: unknown; sourceName?: unkno
       url: rawUrl,
       title,
       author: typeof it.author === "string" ? it.author.slice(0, 200) : null,
+      ...(bodyText ? { bodyText, bodyStatus: "ok" as const } : {}),
       ...publication,
       raw: it.raw ?? null,
       via: "ingest",

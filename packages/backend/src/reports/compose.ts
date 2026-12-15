@@ -308,6 +308,34 @@ const nextMonth = (label: string) => {
   return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
 };
 
+const CAUGHT_UP = "caught up after a collection stop";
+
+/** A selection caught up after a collection stop (dated by its source time, before it was found), as a condition on publication `p`. */
+const caughtUp = sql`p.visibility = 'public' AND p.selected AND NOT p.backfill AND p.timeline_at < p.discovered_at`;
+
+/**
+ * Issues already out that material caught up after a collection stop belongs in, oldest first: a daily
+ * whose window has a caught-up selection that changed after the issue was written and has rested half an
+ * hour since (the catch-up's analysis and grouping settle meanwhile); then a weekly or monthly holding a
+ * daily written after it that carries caught-up material.
+ */
+async function caughtUpIssues(now: Date): Promise<Array<{ kind: ReportKind; key: string }>> {
+  const dailies = await sql<{ kind: ReportKind; key: string }[]>`
+    SELECT r.kind, r.key FROM reports r
+    CROSS JOIN LATERAL (SELECT max(p.updated_at) AS changed FROM publications p
+      WHERE ${caughtUp} AND p.timeline_at >= r.window_start AND p.timeline_at < r.window_end) c
+    WHERE r.kind = 'daily' AND c.changed > r.generated_at AND c.changed < ${now}::timestamptz - interval '30 minutes'
+    ORDER BY r.key`;
+  const periods = await sql<{ kind: ReportKind; key: string }[]>`
+    SELECT w.kind, w.key FROM reports w
+    WHERE w.kind IN ('weekly', 'monthly') AND EXISTS (
+      SELECT 1 FROM reports d WHERE d.kind = 'daily' AND d.generated_at > w.generated_at
+        AND d.window_end > w.window_start AND d.window_end <= w.window_end
+        AND EXISTS (SELECT 1 FROM publications p WHERE ${caughtUp} AND p.timeline_at >= d.window_start AND p.timeline_at < d.window_end))
+    ORDER BY w.window_end, w.kind`;
+  return [...dailies, ...periods];
+}
+
 /**
  * The scheduled run (every half hour): every issue due by `now` that does not exist yet, oldest first.
  * The newest one appears at the first run after it falls due (above); a long stop or an older gap is
@@ -339,6 +367,20 @@ export async function composeDueReports(now = new Date(), limit = 8): Promise<{ 
         if (shutdownSignal.signal.aborted) break kinds;
         failed.push(`${k.kind}:${key}`);
         console.error(JSON.stringify({ level: "error", msg: "report failed", report: `${k.kind}:${key}`, error: logError(error) }));
+      }
+    }
+  }
+  if (!shutdownSignal.signal.aborted && generated.length < limit) {
+    for (const r of await caughtUpIssues(now)) {
+      if (shutdownSignal.signal.aborted || generated.length >= limit) break;
+      const compose = r.kind === "daily" ? composeDaily : r.kind === "weekly" ? composeWeekly : composeMonthly;
+      try {
+        await compose(r.key, CAUGHT_UP);
+        generated.push(`${r.kind}:${r.key}`);
+      } catch (error) {
+        if (shutdownSignal.signal.aborted) break;
+        failed.push(`${r.kind}:${r.key}`);
+        console.error(JSON.stringify({ level: "error", msg: "report failed", report: `${r.kind}:${r.key}`, error: logError(error) }));
       }
     }
   }

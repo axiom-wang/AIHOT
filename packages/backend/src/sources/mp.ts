@@ -1,7 +1,7 @@
 // WeChat official accounts. Dajiala (极致了, a paid service) supplies each account's latest posts and
 // article bodies; every enabled account is checked once per source interval.
 import { sql } from "../db.ts";
-import { materialIdentityForUrl, upsertMaterial } from "../content/materials.ts";
+import { materialIdentityForUrl, unwatchedSince, upsertMaterial } from "../content/materials.ts";
 import { enqueue, QUEUES } from "../jobs/queue.ts";
 import { shutdownSignal } from "../lib/shutdown.ts";
 import { runOwner } from "../jobs/runs.ts";
@@ -37,16 +37,18 @@ interface MpSource {
   cursor: Record<string, unknown> | null;
   enabled: boolean;
   participation_mode: string;
+  interval_minutes: number;
 }
 
 export async function checkMpAccount(sourceId: string, reason: "schedule" | "manual") {
-  const [source] = await sql<MpSource[]>`SELECT id, name, config, cursor, enabled, participation_mode FROM sources WHERE id = ${sourceId} AND kind = 'mp_account'`;
+  const [source] = await sql<MpSource[]>`SELECT id, name, config, cursor, enabled, participation_mode, interval_minutes FROM sources WHERE id = ${sourceId} AND kind = 'mp_account'`;
   if (!source) return { sourceId, status: "missing" as const };
   if (!source.enabled && reason !== "manual") return { sourceId, status: "paused" as const };
   const ghid = source.config.ghid ?? source.config.wxid;
   if (!ghid) return { sourceId, status: "unconfigured" as const };
   const [run] = await sql<{ id: number }[]>`INSERT INTO fetch_runs (source_id, detail) VALUES (${sourceId}, ${sql.json({ reason, owner: await runOwner() })}) RETURNING id`;
   const firstCheck = !source.cursor?.lastCheckedAt;
+  const since = unwatchedSince(source.cursor?.lastCheckedAt, source.interval_minutes);
   let created = 0;
   try {
     // One paid list call per account per 10-minute window, whoever asks.
@@ -91,6 +93,7 @@ export async function checkMpAccount(sourceId: string, reason: "schedule" | "man
         bodyStatus: text ? "ok" : "none",
         via: "fetch",
         backfill: firstCheck ? "first-import" : null,
+        unwatchedSince: since,
         raw: {
           dajiala: {
             position: p.position, sn: p.sn ?? null, original: p.original ?? null, itemShowType: p.item_show_type ?? null, cover: p.cover_url ?? null,
