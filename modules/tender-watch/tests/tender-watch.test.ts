@@ -1,5 +1,5 @@
 // Failure cases: the first run's history counts as today's news; a notice listed again under a new id in
-// a later run is stored twice; a notice's text is lost and the pipeline fetches a page it cannot read (a
+// a later run is stored twice, or a stored project's correction is stored, or its result is not; a notice's text is lost and the pipeline fetches a page it cannot read (a
 // ggzy page sent as text/plain, an oitccas page drawn by scripts); the copy of a notice whose text block is
 // empty is stored while another copy has the text; a notice whose page fails or is empty everywhere is
 // stored without its text; a paused platform is still asked, or counts as a failure.
@@ -70,13 +70,17 @@ test("first run is backfill; later runs skip notices already stored under anothe
   const later = platforms([
     ggzyRecord("b1", "某大学具身智能机器人实验平台公开招标公告"), ggzyRecord("b2", "某学院人形机器人采购中标公告"), ggzyRecord("b3", "某中心灵巧手采购公告"),
     ggzyRecord("b4", "某学院双臂机器人采购公告"),
+    // The stored tender's project: its result is news, its correction is not.
+    ggzyRecord("b5", "某招标有限公司关于某大学具身智能机器人实验平台中标结果公告"), ggzyRecord("b6", "某大学具身智能机器人实验平台更正公告"),
   ], { broken: ["b3"], empty: ["b4"] });
   const r2 = await collectTenders({ fetch: later.fetch, pauseMs: 0 });
-  assert.deepEqual(r2["ggzy-tender"], { found: 52, leads: 4, created: 1, backfill: false, pageErrors: 1, emptyPages: 1 });
-  assert.ok(!later.asked.some((u) => u.endsWith("/b1.html")), "a stored notice's page is not read again");
+  assert.deepEqual(r2["ggzy-tender"], { found: 78, leads: 5, created: 2, backfill: false, pageErrors: 1, emptyPages: 1 });
+  assert.ok(!later.asked.some((u) => u.endsWith("/b1.html") || u.endsWith("/b6.html")), "a stored project's tender is not read again");
   assert.ok(later.asked.filter((u) => u.includes("getTradList")).every((u) => u.includes("DEAL_TIME=02")));
   const rows = await sql<{ title: string; backfill: boolean }[]>`SELECT title, backfill FROM articles WHERE source_id = 'ggzy-tender' ORDER BY title`;
-  assert.deepEqual(rows.map((r) => [r.title, r.backfill]), [["某大学具身智能机器人实验平台公开招标公告", true], ["某学院人形机器人采购中标公告", false]]);
+  assert.deepEqual(rows.map((r) => [r.title, r.backfill]), [
+    ["某大学具身智能机器人实验平台公开招标公告", true], ["某学院人形机器人采购中标公告", false], ["某招标有限公司关于某大学具身智能机器人实验平台中标结果公告", false],
+  ]);
 
   await sql`UPDATE sources SET enabled = false WHERE id = 'oitccas-tender'`;
   const paused = platforms([]);

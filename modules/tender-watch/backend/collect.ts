@@ -1,11 +1,12 @@
 // Hourly: search each platform for every lead word, keep the leads, and hand them to the same writer as
 // POST /api/ingest/items, so deduplication, selection and grouping are those of every other source. The
 // same project on both platforms, or its tender and its award, are separate notices; grouping joins what
-// is one event. Only public lists are read, one request at a time (设计方案 7.4).
+// is one event; a project gets two notices at most, its tender and its result (newProjectNotices). Only
+// public lists are read, one request at a time (设计方案 7.4).
 import { sql } from "@aihot/backend/db";
 import { IngestError, ingestItems, MAX_ITEMS } from "@aihot/backend/ingest/items";
 import { guardedFetch, requireOk } from "@aihot/backend/lib/http-fetch";
-import { isLead, LEAD_WORDS } from "./match.ts";
+import { isLead, isSchoolPurchase, LEAD_WORDS, newProjectNotices, type ProjectNotice, sameProject } from "./match.ts";
 import { type Notice, parseGgzy, parseGgzyPage, parseOitccas, titleKey } from "./parse.ts";
 
 /** Between two requests to one platform. */
@@ -14,6 +15,8 @@ const PAUSE_MS = 1_500;
 const GGZY_MAX_PAGES = 5;
 /** Older notices are history: a lead still open is newer, and the platforms' searches reach back years. */
 const MAX_AGE_DAYS = 30;
+/** A project's result or contract comes weeks after its tender: stored notices this recent can be its others. */
+const STORED_PROJECT_DAYS = 90;
 
 type Fetch = (url: string, init: { method?: string; body?: string; headers?: Record<string, string> }) => Promise<string>;
 
@@ -65,18 +68,21 @@ export const PLATFORMS: Platform[] = [
   },
 ];
 
-/** The recent leads among what the searches found, each notice once, with its other addresses. */
+/** The recent leads among what the searches found, each notice once with its other addresses, each project's
+ * tender and result once; none of a project another of whose notices names a school as its purchaser. */
 export function selectLeads(found: Notice[], now = new Date()): Notice[] {
   const leads = new Map<string, Notice>();
   const oldest = now.getTime() - (MAX_AGE_DAYS + 1) * 86_400_000;
+  const schools = found.filter((n) => isSchoolPurchase(n.title));
   for (const n of found) {
     if (!isLead(n.title) || (n.publishedAt && Date.parse(n.publishedAt) < oldest)) continue;
+    if (schools.some((s) => sameProject(s, n))) continue;
     const key = titleKey(n.title);
     const first = leads.get(key);
     if (!first) leads.set(key, { ...n });
     else if (n.url !== first.url && !first.also?.includes(n.url)) first.also = [...first.also ?? [], n.url];
   }
-  return [...leads.values()];
+  return newProjectNotices([...leads.values()]);
 }
 
 async function collectPlatform(platform: Platform, fetch: Fetch, pauseMs: number) {
@@ -92,11 +98,13 @@ async function collectPlatform(platform: Platform, fetch: Fetch, pauseMs: number
     found.push(...await platform.search(word, { firstRun, fetch, pause }));
   }
   const leads = selectLeads(found);
-  // A notice listed again under another id comes back with a new address but the same title.
-  const stored = new Set(leads.length ? (await sql<{ title: string }[]>`
-    SELECT title FROM articles WHERE source_id = ${platform.sourceId} AND title = ANY(${leads.map((n) => n.title)})`).map((r) => titleKey(r.title)) : []);
+  // A notice listed again under another id comes back with a new address but the same title; a project's
+  // result, contract or correction comes after its first notice is stored.
+  const stored = leads.length ? await sql<ProjectNotice[]>`
+    SELECT title, raw->'tender' AS fields FROM articles
+    WHERE source_id = ${platform.sourceId} AND discovered_at > now() - make_interval(days => ${STORED_PROJECT_DAYS})` : [];
   const fresh: Notice[] = [];
-  const unstored = leads.filter((l) => !stored.has(titleKey(l.title)));
+  const unstored = newProjectNotices(leads, stored);
   let pageErrors = 0;
   let emptyPages = 0;
   let lastError: unknown;

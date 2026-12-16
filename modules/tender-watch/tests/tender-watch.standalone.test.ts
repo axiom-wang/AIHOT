@@ -1,4 +1,9 @@
-// Failure cases: an industrial 机械手 tender is taken for a hand lead; an embodied-intelligence centre's
+// Failure cases: a vocational or secondary school's training room, a purchase of no hardware (a survey, a
+// report, operations, software, research) or an industrial job is taken for a lead, or one that names the
+// hand is dropped for it; one project's correction, second lot, contract or second result is a lead of
+// its own, or its result after the tender is lost; a school's contract titled without the school slips
+// through; one name in two regions is taken for one project;
+// an industrial 机械手 tender is taken for a hand lead; an embodied-intelligence centre's
 // construction, supervision, survey or design tender is taken for a lead; a purchase run by an agency
 // named 工程勘察 or 工程咨询 is taken for construction; an equipment, platform or
 // training-room tender that also says 施工 or 设计 is dropped; a notice listed twice (公告信息 and 中标公告)
@@ -9,25 +14,28 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { selectLeads } from "../backend/collect.ts";
-import { isLead, leadWords } from "../backend/match.ts";
+import { isLead, leadWords, newProjectNotices, projectKey } from "../backend/match.ts";
 import { parseGgzy, parseGgzyPage, parseOitccas } from "../backend/parse.ts";
 
 test("lead words: no bare 机械手; a building project's construction parts are not leads", () => {
-  // Kept: real titles of a month on both platforms, enterprise purchases among them.
+  // Kept: real titles of a month on both platforms, enterprise purchases and university research among them.
   for (const t of [
-    "中国人民大学附属中学具身智能机器人实验平台建设项目公开招标公告",
     "中国科学院天津工业生物技术研究所国产机器人+灵巧手及人字形底盘滚轮+双臂+灵巧手采购项目",
     "具身智能大脑综合训练系统（人形版）采购项目开标记录",
-    "磁钢上料及包装回收人形机器人采购项目",
     "天翼视联2026年具身智能设备购置建设项目（第二次）成交候选人公示",
     "东洲具身智能创新中心招标公告",
-    // The procurement agency's name says 勘察 or 工程咨询; the project does not.
-    "黑龙江省交投工程勘察设计咨询有限公司具身智能机器人多模态感知头盔及配套识别算法合作研发采购项目成交结果公告",
-    "华诚工程咨询集团有限公司关于具身智能数据应用服务中心（龙游）中标(成交)结果公告",
+    "大连理工大学人形机器人数采、具身训练系统采购项目公开招标公告",
+    "沈阳理工大学机械工程学院具身智能基础科研设备采购项目（第三次）结果公告",
+    "某研究中心具身智能机器人平台采购项目",
+    // The procurement agency's name says 勘察, 工程咨询 or 职业; the project does not.
+    "云之龙咨询集团有限公司关于广西人工智能学院具身智能实训基地设备采购（GXZC2026-G1-003777-YZLZ）中标结果公告",
+    "某职业技能鉴定有限公司关于某大学具身智能机器人实验平台采购项目招标公告",
     // The same words as construction, but naming equipment, a platform or a training room.
-    "五河县职业技术学校轨道交通与具身智能实训室设备采购及安装项目合同备案",
     "某学院具身智能实训室建设项目（设计、施工及设备一体化）招标公告",
     "某大学人形机器人运动控制系统项目设计与开发服务采购",
+    // A school, a service or an industrial job, but the hand itself.
+    "某职业技术学院灵巧手实训设备采购项目",
+    "某工厂上料工位末端执行器采购项目",
   ]) assert.equal(isLead(t), true, t);
   // Dropped: real titles of that month.
   for (const t of [
@@ -42,14 +50,39 @@ test("lead words: no bare 机械手; a building project's construction parts are
     "上虞人形机器人制造产业园及配套基础设施项目—曹娥街道曹新路南延工程监理招标公告",
     "上虞人形机器人制造产业园及配套基础设施项目—曹娥街道曹新路南延工程招标公告",
     "某区智能巡检机器人系统建设项目公开招标公告",
+    // Vocational and secondary schools' training rooms and teaching kits, also for data collection.
+    "中国人民大学附属中学具身智能机器人实验平台建设项目公开招标公告",
+    "五河县职业技术学校轨道交通与具身智能实训室设备采购及安装项目合同备案",
+    "江西省鼎跃招标咨询有限公司关于江西现代职业技术学院具身智能机器人工程应用综合实训室项目（采购编号：JXDY2026-HW-G0110）电子化公开招标公告",
+    "聊城市技师学院具身智能教学实训设备及课程采购项目(二次)结果公告",
+    "河北软件职业技术学院具身智能数据采集与处理实训室项目公开招标中标公告",
+    "七中育才学校具身智能实验室机器人硬件设备及软件课程服务采购项目",
+    "高水平专业群-烟台市工业仓储物流具身智能机器人训练场公开招标招标公告",
+    // No hardware bought: surveys, reports, patents, operations, scenarios, software, research.
+    "具身智能产业全景报告及调研项目结果公告",
+    "人形机器人核心执行部件（具身智能）产业专利导航及知识产权分析评议项目合同",
+    "中纬工程管理咨询有限公司关于绍兴上虞曹娥江园区运营有限公司绍兴具身智能综合服务中心一体化运营服务项目中标(成交)结果公告",
+    "四川成都锦江经济开发区管理委员会关于打造具身智能园区应用场景项目中标（成交）结果公告",
+    "华诚工程咨询集团有限公司关于具身智能数据应用服务中心（龙游）中标(成交)结果公告",
+    "空天信息大学（筹）人形机器人自主作业系统软件开发服务采购项目(二次)结果公告（采购包1）",
+    "江西银隆管理咨询有限公司关于具身智能云端软件信息中心（一）（采购编号：JXYL2026-G1135）招标公告",
+    "浙江天弘招标代理有限公司关于杭州市钱塘区发展和改革局杭州钱塘区具身智能实训场建设研究中标结果公告",
+    "黑龙江省交投工程勘察设计咨询有限公司具身智能机器人多模态感知头盔及配套识别算法合作研发采购项目成交结果公告",
+    // Industrial jobs: inspection, spare parts, loading, calibration, industrial PCs, mines.
+    "华电莱州发电有限公司基于具身智能技术的多模态机器人在智慧电厂巡检作业中的关键技术研究与试验中标公示",
+    "鞍山钢铁具身智能巡检项目备件",
+    "磁钢上料及包装回收人形机器人采购项目",
+    "人形机器人大尺寸激光干涉动静态测长校准装置采购项目采购公告",
+    "具身智能工控机及其他工具成交候选人公示",
+    "太原理工大学矿井辅助运输机器人具身智能系统结果公告",
   ]) assert.equal(isLead(t), false, t);
   assert.equal(isLead("某研究所多指机械手采购项目"), true);
   assert.deepEqual(leadWords("双臂机器人遥操作数据采集平台"), ["遥操作", "双臂机器人"]);
 });
 
 const ggzyAnswer = (records: unknown[], pages = 1) => JSON.stringify({ code: 200, message: "success", data: { records, pages, total: records.length } });
-const ggzyRecord = (id: string, title: string, informationTypeText = "公告信息") => ({
-  id, title, publishTime: "2026-12-10", provinceText: "北京", informationTypeText, businessTypeText: "政府采购", transactionSourcesPlatformText: "",
+const ggzyRecord = (id: string, title: string, informationTypeText = "公告信息", provinceText = "北京") => ({
+  id, title, publishTime: "2026-12-10", provinceText, informationTypeText, businessTypeText: "政府采购", transactionSourcesPlatformText: "",
   url: `/information/deal/html/a/110000/0201/20261210/${id}.html`,
 });
 
@@ -90,6 +123,37 @@ test("the same notice under two ids is one lead, its other address kept; non-lea
   ]));
   const leads = selectLeads(notices, new Date("2026-12-15T02:00:00Z"));
   assert.deepEqual(leads.map((n) => [n.url.split("/").at(-1), n.also?.map((u) => u.split("/").at(-1))]), [["a1.html", ["a2.html"]], ["a3.html", ["a4.html"]]]);
+});
+
+test("one project is its tender and its result: no correction, second lot, contract or second result", () => {
+  const { notices } = parseGgzy(ggzyAnswer([
+    ggzyRecord("p1", "某大学具身智能机器人实验平台采购项目公开招标公告"),
+    ggzyRecord("p2", "某大学具身智能机器人实验平台采购项目更正公告（第一次）"),
+    ggzyRecord("p3", "某招标代理有限公司关于某大学具身智能机器人实验平台采购项目（项目编号：BJ2026-G0110）中标结果公告", "中标公告"),
+    ggzyRecord("p4", "某大学具身智能机器人实验平台采购项目中标结果公告（采购包2）"),
+    ggzyRecord("p5", "具身智能机器人实验平台采购项目", "采购合同"),
+    // The same name in another region is another project.
+    ggzyRecord("p6", "某大学具身智能机器人实验平台采购项目中标公告", "中标公告", "四川省"),
+    // A school's project, its contract titled without the school.
+    ggzyRecord("s1", "四川省成都市第七中学（林荫校区）具身智能实验室设备采购项目(二次)中标（成交）结果公告", "中标公告", "四川省"),
+    ggzyRecord("s2", "（林荫校区）具身智能实验室设备采购项目(二次)", "采购合同", "四川省"),
+  ]));
+  const leads = selectLeads(notices, new Date("2026-12-15T02:00:00Z"));
+  assert.deepEqual(leads.map((n) => n.url.split("/").at(-1)).sort(), ["p1.html", "p3.html", "p6.html"]);
+});
+
+test("a project's later notice is news only as its first result", () => {
+  const notice = (title: string, noticeType = "公告信息") => ({ title, fields: { region: "北京", noticeType } });
+  const tender = notice("某大学具身智能机器人实验平台采购项目公开招标公告");
+  const result = notice("某大学具身智能机器人实验平台采购项目中标结果公告", "中标公告");
+  const contract = notice("具身智能机器人实验平台采购项目", "采购合同");
+  assert.deepEqual(newProjectNotices([result, contract], [tender]), [result]);
+  // The result missed, the contract names the winner.
+  assert.deepEqual(newProjectNotices([contract], [tender]), [contract]);
+  assert.deepEqual(newProjectNotices([contract, notice("某大学具身智能机器人实验平台采购项目更正公告")], [tender, result]), []);
+  // Names too short to tell two projects apart.
+  assert.equal(projectKey("某学院人形机器人采购中标公告"), "某学院人形机器人");
+  assert.deepEqual(newProjectNotices([notice("某学院人形机器人采购项目合同")], [notice("某学院人形机器人采购公告")]).length, 1);
 });
 
 test("a lead more than 30 days old is history; an undated one is kept", () => {
