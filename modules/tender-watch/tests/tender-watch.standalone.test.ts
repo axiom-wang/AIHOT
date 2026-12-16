@@ -1,8 +1,8 @@
 // Failure cases: a vocational or secondary school's training room, a purchase of no hardware (a survey, a
 // report, operations, software, research) or an industrial job is taken for a lead, or one that names the
 // hand is dropped for it; one project's correction, second lot, contract or second result is a lead of
-// its own, or its result after the tender is lost; a school's contract titled without the school slips
-// through; one name in two regions is taken for one project;
+// its own, or its result after the tender is lost; a ggzy contract notice, which names no item, brand or
+// price, is stored; one name in two regions is taken for one project;
 // an industrial 机械手 tender is taken for a hand lead; an embodied-intelligence centre's
 // construction, supervision, survey or design tender is taken for a lead; a purchase run by an agency
 // named 工程勘察 or 工程咨询 is taken for construction; an equipment, platform or
@@ -118,7 +118,7 @@ test("the same notice under two ids is one lead, its other address kept; non-lea
     ggzyRecord("a1", "工程训练通用具身智能机器人结果公告"),
     ggzyRecord("a2", "工程训练通用具身智能机器人结果公告", "中标公告"),
     ggzyRecord("a3", "（林荫校区）具身智能实验室设备采购项目(二次)"),
-    ggzyRecord("a4", "(林荫校区)具身智能实验室设备采购项目（二次）", "采购合同"),
+    ggzyRecord("a4", "(林荫校区)具身智能实验室设备采购项目（二次）", "中标公告"),
     ggzyRecord("a5", "某区智能巡检机器人系统建设项目公开招标公告"),
   ]));
   const leads = selectLeads(notices, new Date("2026-12-15T02:00:00Z"));
@@ -131,15 +131,19 @@ test("one project is its tender and its result: no correction, second lot, contr
     ggzyRecord("p2", "某大学具身智能机器人实验平台采购项目更正公告（第一次）"),
     ggzyRecord("p3", "某招标代理有限公司关于某大学具身智能机器人实验平台采购项目（项目编号：BJ2026-G0110）中标结果公告", "中标公告"),
     ggzyRecord("p4", "某大学具身智能机器人实验平台采购项目中标结果公告（采购包2）"),
-    ggzyRecord("p5", "具身智能机器人实验平台采购项目", "采购合同"),
     // The same name in another region is another project.
     ggzyRecord("p6", "某大学具身智能机器人实验平台采购项目中标公告", "中标公告", "四川省"),
-    // A school's project, its contract titled without the school.
-    ggzyRecord("s1", "四川省成都市第七中学（林荫校区）具身智能实验室设备采购项目(二次)中标（成交）结果公告", "中标公告", "四川省"),
-    ggzyRecord("s2", "（林荫校区）具身智能实验室设备采购项目(二次)", "采购合同", "四川省"),
   ]));
   const leads = selectLeads(notices, new Date("2026-12-15T02:00:00Z"));
   assert.deepEqual(leads.map((n) => n.url.split("/").at(-1)).sort(), ["p1.html", "p3.html", "p6.html"]);
+});
+
+test("a ggzy contract notice is not a lead: it says neither what was bought nor at what price", () => {
+  const { notices } = parseGgzy(ggzyAnswer([
+    ggzyRecord("c1", "（林荫校区）具身智能实验室设备采购项目(二次)", "采购合同", "四川省"),
+    ggzyRecord("c2", "浙江工业大学具身智能与人形机器人实验平台采购合同", "采购合同", "浙江省"),
+  ]));
+  assert.deepEqual(selectLeads(notices, new Date("2026-12-15T02:00:00Z")), []);
 });
 
 test("a project's later notice is news only as its first result", () => {

@@ -6,7 +6,7 @@
 import { sql } from "@aihot/backend/db";
 import { IngestError, ingestItems, MAX_ITEMS } from "@aihot/backend/ingest/items";
 import { guardedFetch, requireOk } from "@aihot/backend/lib/http-fetch";
-import { isLead, isSchoolPurchase, LEAD_WORDS, newProjectNotices, type ProjectNotice, sameProject } from "./match.ts";
+import { isLead, LEAD_WORDS, newProjectNotices, type ProjectNotice } from "./match.ts";
 import { type Notice, parseGgzy, parseGgzyPage, parseOitccas, titleKey } from "./parse.ts";
 
 /** Between two requests to one platform. */
@@ -68,15 +68,17 @@ export const PLATFORMS: Platform[] = [
   },
 ];
 
+/** ggzy's contract notices are a buyer, a supplier, an amount (often 0元) and a time: what was bought, from
+ * which brand and at what price is in the result notice. */
+const WITHOUT_CONTENT = new Set(["采购合同"]);
+
 /** The recent leads among what the searches found, each notice once with its other addresses, each project's
- * tender and result once; none of a project another of whose notices names a school as its purchaser. */
+ * tender and result once. */
 export function selectLeads(found: Notice[], now = new Date()): Notice[] {
   const leads = new Map<string, Notice>();
   const oldest = now.getTime() - (MAX_AGE_DAYS + 1) * 86_400_000;
-  const schools = found.filter((n) => isSchoolPurchase(n.title));
   for (const n of found) {
-    if (!isLead(n.title) || (n.publishedAt && Date.parse(n.publishedAt) < oldest)) continue;
-    if (schools.some((s) => sameProject(s, n))) continue;
+    if (!isLead(n.title) || WITHOUT_CONTENT.has(n.fields.noticeType ?? "") || (n.publishedAt && Date.parse(n.publishedAt) < oldest)) continue;
     const key = titleKey(n.title);
     const first = leads.get(key);
     if (!first) leads.set(key, { ...n });

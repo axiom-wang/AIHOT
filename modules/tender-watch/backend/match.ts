@@ -39,11 +39,6 @@ export function isLead(title: string): boolean {
   return !SCHOOL.test(project) && !NON_EQUIPMENT.test(project) && !INDUSTRIAL.test(project);
 }
 
-/** A school's purchase that names no hand. Its contract is often titled without the school's name. */
-export function isSchoolPurchase(title: string): boolean {
-  return leadWords(title).length > 0 && !HAND.test(title) && SCHOOL.test(title.replace(AGENCY, ""));
-}
-
 /** A notice as far as its project goes: its title, and what the list says (region, noticeType). */
 export interface ProjectNotice {
   title: string;
