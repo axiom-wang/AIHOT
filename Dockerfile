@@ -17,6 +17,7 @@ COPY packages/backend/package.json packages/backend/
 COPY packages/contracts/package.json packages/contracts/
 COPY industry/package.json industry/
 COPY site/package.json site/
+COPY modules/daily-feishu/package.json modules/daily-feishu/
 COPY modules/funding-feed/package.json modules/funding-feed/
 COPY modules/local-agent/package.json modules/local-agent/
 COPY modules/tender-watch/package.json modules/tender-watch/

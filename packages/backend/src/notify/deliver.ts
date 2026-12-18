@@ -7,6 +7,7 @@ import { z } from "zod";
 import { audit, Conflict } from "../audit.ts";
 import { config, credential } from "../config.ts";
 import { sql } from "../db.ts";
+import { serverModules } from "../modules.ts";
 import { postWebhook } from "./feishu.ts";
 import { postDingtalk } from "./dingtalk.ts";
 import { selectedContent } from "./selected-content.ts";
@@ -67,6 +68,16 @@ async function sendDelivery(id: number, kind: string, url: string, message: unkn
   return { status: result.status };
 }
 
+/** null means withdrawn; only subjects without a reader (undefined) use their original payload. */
+async function currentContent(kind: string, id: string) {
+  if (kind === "selected") {
+    const item = await selectedContent(id);
+    if (item.status !== "ready") return null;
+    return { contentAt: item.article.discovered_at, card: item.card, dingtalk: item.dingtalk };
+  }
+  return serverModules().find((m) => m.delivery?.subjectKind === kind)?.delivery?.load(id);
+}
+
 export async function deliverContent(req: DeliveryRequest): Promise<Array<{ target: string; status: string }>> {
   // A selected article may acquire a different fact after correction. Its own previous delivery
   // still counts, even when the dedupe key changes. Other kinds of push keep their own keys.
@@ -77,17 +88,16 @@ export async function deliverContent(req: DeliveryRequest): Promise<Array<{ targ
   for (const target of targets) {
     // The preceding target can take seconds to answer. Re-read before each send so a withdrawal,
     // silence or correction reaches mirrors as well as the first group.
-    const current = req.subjectKind === "selected" ? await selectedContent(req.subjectId) : null;
-    if (current && current.status !== "ready") break;
-    const card = current?.card ?? req.card;
-    const dingtalk = current?.dingtalk ?? req.dingtalk;
+    const current = await currentContent(req.subjectKind, req.subjectId);
+    if (current === null) break;
+    const { card, dingtalk, contentAt } = current ?? req;
     const message = target.kind === "dingtalk_webhook" ? dingtalk : card;
     const claim = await sql.begin(async (tx) => {
       // Reserve a target in a short transaction: concurrent siblings must see each other's pending
       // delivery, even before either network request starts. No lock is held while sending.
       const [t] = await tx<Target[]>`SELECT key, kind, enabled_at, config_ref FROM notify_targets
         WHERE key = ${target.key} AND purpose = 'content' AND enabled FOR UPDATE`;
-      if (!t || (t.enabled_at && req.contentAt < t.enabled_at)) return null;
+      if (!t || (t.enabled_at && contentAt < t.enabled_at)) return null;
       if (sentSubjects.length) {
         const [told] = await tx`SELECT 1 FROM deliveries WHERE target_key = ${t.key} AND subject_kind = ${req.subjectKind}
           AND subject_id = ANY(${sentSubjects}::text[]) AND status IN ('pending', 'sent', 'unknown', 'sending') LIMIT 1`;
@@ -135,11 +145,12 @@ export async function resendDelivery(id: number, version?: string): Promise<{ st
   if (d.status !== "unknown" && d.status !== "failed") throw new Conflict("这条投递不需要处理");
   if (!pushEnabled(d.kind)) throw new Error("content push is disabled in this environment");
   if (!d.enabled) throw new Conflict("这个推送群已停用");
-  const current = d.subject_kind === "selected" ? await selectedContent(d.subject_id) : null;
-  if (current && (current.status !== "ready" || (d.enabled_at && current.article.discovered_at < d.enabled_at))) {
+  const current = await currentContent(d.subject_kind, d.subject_id);
+  if (current === null || (current && d.enabled_at && current.contentAt < d.enabled_at)) {
     throw new Conflict("这条内容已不再符合推送条件");
   }
   const payload = current ? (d.kind === "dingtalk_webhook" ? current.dingtalk : current.card) : d.payload;
+  if (current && !payload) throw new Conflict("这条内容不支持该推送渠道");
   const url = d.config_ref ? credential("integrations", d.config_ref) : undefined;
   if (!url) throw new Error("webhook not configured");
   // Keep PostgreSQL's timestamp precision: a retry may already have failed again by the time this

@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { config } from "@aihot/backend/config";
 import { closeDb, sql } from "@aihot/backend/db";
+import { installModules } from "@aihot/backend/modules";
 import { deliverContent, resendDelivery } from "@aihot/backend/notify/deliver";
 import { pushSelected } from "@aihot/backend/notify/selected";
 
@@ -90,6 +91,23 @@ test("a disabled target cannot receive a manual retry", async () => {
     assert.deepEqual(await state(id), before);
     assert.equal(requests.filter((n) => n === id).length, 0);
   } finally { await sql`UPDATE notify_targets SET enabled = true WHERE key = ${TARGET}`; }
+});
+
+test("module retries recheck publication and send the current card", async (t) => {
+  const id = await delivery();
+  await sql`UPDATE deliveries SET subject_kind = 'issue' WHERE id = ${id}`;
+  let available = false;
+  installModules([{ name: "issue", delivery: {
+    subjectKind: "issue",
+    load: async () => available ? { contentAt: new Date(), card: { id: -id } } : null,
+  } }]);
+  t.after(() => installModules([]));
+  const start = requests.length;
+  await assert.rejects(resendDelivery(id), /不再符合/);
+  assert.equal(requests.length, start);
+  available = true;
+  assert.equal((await resendDelivery(id)).status, "sent");
+  assert.deepEqual(requests.slice(start), [-id]);
 });
 
 async function selectedItem() {

@@ -648,6 +648,7 @@ export async function dailyWithNotes(date: string | "latest") {
     if (typeof s.key === "string") section[SECTION_KEY] = s.key;
     return section;
   });
+  const flashes: Array<Record<string, any>> = (c.flashes ?? []).filter(ok);
   const body: V1DailyResponse = {
     schemaVersion: 1 as const,
     report: {
@@ -659,7 +660,7 @@ export async function dailyWithNotes(date: string | "latest") {
       attribution: attribution(url),
       lead: lead ? { title: lead.title, leadParagraph: lead.leadParagraph ?? "" } : null,
       sections,
-      flashes: (c.flashes ?? []).filter(ok).map((i: any): V1DailyFlash => ({
+      flashes: flashes.map((i): V1DailyFlash => ({
         id: i.itemId ? String(i.itemId) : null,
         title: String(i.title),
         source: sourceOf(i),
@@ -677,7 +678,9 @@ export async function dailyWithNotes(date: string | "latest") {
       })),
     },
   };
-  return { body, notes, leadItemId: lead?.itemId ?? null };
+  // Keep the frozen summaries in public flash order, outside the v1 wire format.
+  const flashSummaries = flashes.map((i) => String(metadata(i).summary ?? ""));
+  return { body, notes, leadItemId: lead?.itemId ?? null, flashSummaries };
 }
 
 export async function v1Daily(date: string | "latest"): Promise<V1DailyResponse | null> {

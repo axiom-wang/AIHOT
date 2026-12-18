@@ -12,9 +12,9 @@ export const ENGLISH = null;
  * 月报在每月 1 日出。排程、成刊时间窗口、缺期告警和所有提到时间的文案都读它（public/ 里的文件写占位
  * {{dailyTime}}、{{weeklyTime}}、{{monthlyTime}}）；排程每半小时检查一次，所以写整点或半点。
  */
-export const EDITION_TIMES = { daily: "11:00", weekly: "10:00", monthly: "10:00" };
+export const EDITION_TIMES = { daily: "18:00", weekly: "10:00", monthly: "10:00" };
 
-/** “每天 10:00”“每周一 10:00”“每月 1 日 10:00”：写进句子里的出刊时间。 */
+/** 把出刊时间写进句子，带上每天、每周一或每月 1 日。 */
 export const EDITION_WHEN = {
   daily: `每天 ${EDITION_TIMES.daily}`,
   weekly: `每周一 ${EDITION_TIMES.weekly}`,

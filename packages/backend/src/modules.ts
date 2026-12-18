@@ -194,6 +194,11 @@ export interface ServerModule {
   providers?: Record<string, { name: string; where: string; stops: string }>;
   /** Cron schedules (the worker). */
   schedules?: Scheduled[];
+  /** Rebuild a delivery from what is still public before sending to a mirror or resending (notify/deliver.ts). */
+  delivery?: {
+    subjectKind: string;
+    load: (id: string) => Promise<{ contentAt: Date; card: unknown; dingtalk?: unknown } | null>;
+  };
   /** What is wrong now, for the owner's alerts (operations/alerts.ts), after the engine's problems. */
   alerts?: (now: number) => Promise<Finding[]>;
   /** Its share of the daily retention run (operations/retention.ts): what it deleted or aggregated. */
@@ -292,6 +297,7 @@ export function installModules(modules: readonly ServerModule[]): void {
   assertUniqueKeys("source use", modules.flatMap((m) => Object.keys(m.sourceUses ?? {}).map((k) => [k, m.name] as const)));
   assertUniqueKeys("source kind", modules.flatMap((m) => Object.keys(m.sourceKinds ?? {}).map((k) => [k, m.name] as const)));
   assertUniqueKeys("schedule", modules.flatMap((m) => (m.schedules ?? []).map((s) => [s.name, m.name] as const)));
+  assertUniqueKeys("delivery", [["selected", "engine"], ...modules.flatMap((m) => m.delivery ? [[m.delivery.subjectKind, m.name] as const] : [])]);
   assertUniqueKeys("queue", modules.flatMap((m) => (m.queues ?? []).map((q) => [q.name, m.name] as const)));
   installed = modules;
 }
