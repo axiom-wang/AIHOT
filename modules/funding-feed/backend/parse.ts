@@ -3,6 +3,7 @@
 import * as cheerio from "cheerio";
 import { XMLParser } from "fast-xml-parser";
 import { collapseWhitespace, stripTags } from "@aihot/backend/lib/text";
+import { beijingDate, beijingIsoAt } from "@aihot/contracts/time";
 
 export interface Report {
   title: string;
@@ -59,7 +60,7 @@ export function parseKrFeed(body: string): Report[] {
  */
 export function parsePedailyFlashes(html: string, now: Date): Report[] {
   const $ = cheerio.load(html);
-  const beijing = new Date(now.getTime() + 8 * 3600_000);
+  const year = Number(beijingDate(now).slice(0, 4));
   const out: Report[] = [];
   $("#firstnews-list .hot-online-date").each((_, heading) => {
     const day = /(\d{2})-(\d{2})/.exec($(heading).text());
@@ -76,10 +77,8 @@ export function parsePedailyFlashes(html: string, now: Date): Report[] {
       const time = /(\d{2}):(\d{2})/.exec(entry.find(".HHmm").text());
       let publishedAt: string | null = null;
       if (day && time) {
-        let year = beijing.getUTCFullYear();
-        const at = (y: number) => `${y}-${day[1]}-${day[2]}T${time[1]}:${time[2]}:00+08:00`;
-        if (Date.parse(at(year)) > now.getTime() + 86_400_000) year -= 1;
-        publishedAt = at(year);
+        publishedAt = beijingIsoAt(`${year}-${day[0]}`, time[0]);
+        if (Date.parse(publishedAt) > now.getTime() + 86_400_000) publishedAt = beijingIsoAt(`${year - 1}-${day[0]}`, time[0]);
       }
       out.push({ title, url: original || flash, publishedAt, summary: collapseWhitespace(desc.text()).slice(0, SUMMARY_CHARS) });
     });

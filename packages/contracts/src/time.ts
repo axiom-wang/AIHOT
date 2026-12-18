@@ -57,9 +57,14 @@ export function beijingMidnight(date: string): Date {
   return new Date(Date.parse(`${date}T00:00:00+08:00`));
 }
 
+/** ISO 8601 timestamp for a Beijing calendar date and HH:mm from a source or schedule. */
+export function beijingIsoAt(date: string, time: string): string {
+  return `${date}T${time}:00+08:00`;
+}
+
 /** UTC instant of an HH:mm Beijing time on the given calendar day. */
 export function beijingAt(date: string, time: string): Date {
-  return new Date(Date.parse(`${date}T${time}:00+08:00`));
+  return new Date(beijingIsoAt(date, time));
 }
 
 export function addDays(date: string, days: number): string {

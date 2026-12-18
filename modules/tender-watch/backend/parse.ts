@@ -2,6 +2,7 @@
 // (Beijing calendar day, kept date-only); a ggzy notice page gives the minute.
 import * as cheerio from "cheerio";
 import { collapseWhitespace, htmlBlockText } from "@aihot/backend/lib/text";
+import { beijingIsoAt } from "@aihot/contracts/time";
 
 export interface Notice {
   title: string;
@@ -54,7 +55,7 @@ export function parseGgzyPage(html: string): { body: string; publishedAt: string
   if (!content.length) throw new Error("ggzy: notice page without its text block");
   const body = htmlBlockText(content.html());
   const at = /发布时间：\s*(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})/.exec($(".p_o").text());
-  return { body, publishedAt: at ? `${at[1]}T${at[2]}:00+08:00` : null };
+  return { body, publishedAt: at ? beijingIsoAt(at[1]!, at[2]!) : null };
 }
 
 /**
